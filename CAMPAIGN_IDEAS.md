@@ -16,7 +16,7 @@
   - **Act II — The Bone-Bridge Chasm** (`mine` + `chokepoint_deck`): Narrow stone span over pulsing volcanic lava, Talking Stone Oracle riddle, Viper Serpents (`snake.glb`), and a charging Triceratops (`triceratops.glb`).
   - **Act III — Crater of the Apex King** (`autumn` + `boss_dais`): 3-step elevated stone altar where a towering **Tyrannosaurus Rex** (`trex.glb`) rules above the party.
 
-- [ ] **06 — 🏴‍☠️ The Curse of Deadman's Pier**
+- [x] **06 — 🏴‍☠️ The Curse of Deadman's Pier** (`06-curse-of-deadmans-pier.json`)
   - **Act I — Smuggler's Wharf** (`harbor` + `chokepoint_deck`): Wooden pier over bobbing turquoise ocean, `sail_ship.glb` & `viking_boat.glb`, dockside shop, Mimic sea-chest.
   - **Act II — Shark-Tooth Causeway** (`harbor` + `chokepoint_deck`): Shattered sea-bridge ambushed by Great Sharks (`shark.glb`), giant dock rats (`rat.glb`), and skeleton buccaneers.
   - **Act III — The Sunken Galleon Vault** (`treasure` + `boss_dais`): Gold-coin vault with the Dread Pirate Lich on a raised treasure dais.

@@ -1,0 +1,440 @@
+{
+  "id": "curse-of-deadmans-pier",
+  "title": "The Curse of Deadman's Pier",
+  "badge": "🏴‍☠️ PIRATE HEIST",
+  "tagline": "Storm a haunted harbor pier, brave shark-infested waters, and loot the Sunken Galleon Vault!",
+  "description": "Captain Marrow's ghostly galleon has dropped anchor off Smuggler's Wharf, cursing the harbor with giant reef sharks and undead buccaneers! Cross Shark-Tooth Causeway and claim the Dread Pirate Lich's mountain of gold!",
+  "recommendedVoice": "british",
+  "lobbyIntro": "Salt spray and creaking ships echo along Smuggler's Wharf under a silver moon. Scan the QR code on your phone to join the pirate crew!",
+  "victoryText": "CAPTAIN MARROW IS BANISHED TO DAVY JONES'S LOCKER! The curse lifts from Deadman's Pier, the harbor bells ring out, and your crew sails home with chests overflowing with pirate gold!",
+  "cutscene": {
+    "titleCard": "THE CURSE OF DEADMAN'S PIER",
+    "beat1Narration": "Beneath a swirling coastal mist, ghostly sails loom beside the lanterns of Smuggler's Wharf as the cursed tide rolls into Deadman's Pier.",
+    "cameo": {
+      "name": "Captain Marrow",
+      "speakerVoice": "villain",
+      "modelUrl": "/models/chars/enemies/necromancer.glb",
+      "weaponUrl": "/models/weapons/skeleton_staff.glb",
+      "x": 0,
+      "z": -4.6,
+      "facing": 0,
+      "height": 3.1,
+      "color": "#38bdf8",
+      "projectileFx": "frost",
+      "targetX": 0,
+      "targetZ": 1.2,
+      "speech": "Ahoy, landlubbers! Every doubloon on Deadman's Pier belongs to Captain Marrow—feed 'em to the sharks, boys!"
+    },
+    "beat3NarrationTemplate": "Spectral cannons boom across the harbor as fins slice through the dark waves! Tonight, {partyList} must storm Smuggler's Wharf, cross Shark-Tooth Causeway, and raid the Sunken Galleon Vault!"
+  },
+  "scenes": [
+    {
+      "id": "smugglers_wharf",
+      "title": "Act I: Smuggler's Wharf",
+      "subtitle": "Moored pirate ships bob beside a lantern-lit wooden pier crawling with dock rats and buccaneers.",
+      "layout": "chokepoint_deck",
+      "biome": "harbor",
+      "weather": "none",
+      "groundColor": "#5c3a21",
+      "fogColor": "#0c2238",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "props": [
+        { "id": "sw_ship1", "modelUrl": "/models/props/sail_ship.glb", "x": -10.5, "y": -1.55, "z": -3.2, "rotation": 0.25, "scale": 2.4 },
+        { "id": "sw_boat1", "modelUrl": "/models/props/viking_boat.glb", "x": 9.6, "y": -1.55, "z": 1.6, "rotation": -0.35, "scale": 2.2 },
+        { "id": "sw_crates1", "modelUrl": "/models/dungeon/crates_stacked.glb", "x": -4.1, "z": 2.4, "rotation": 0.3, "scale": 1.5 },
+        { "id": "sw_fish1", "modelUrl": "/models/resources/food_barrel_fish.glb", "x": -4.2, "z": -1.2, "scale": 1.7 },
+        { "id": "sw_keg1", "modelUrl": "/models/dungeon/keg_decorated.glb", "x": -4.0, "z": -4.4, "scale": 1.5 },
+        { "id": "sw_crates2", "modelUrl": "/models/dungeon/crate_large_decorated.glb", "x": 4.0, "z": 2.2, "rotation": -0.2, "scale": 1.5 },
+        { "id": "sw_chest", "modelUrl": "/models/dungeon/chest_gold.glb", "x": 3.8, "z": -0.6, "rotation": -1.5, "scale": 1.5 },
+        { "id": "sw_fire", "modelUrl": "/models/props/bonfire.glb", "x": -1.8, "z": -0.4, "scale": 3.2, "hasFireLight": true },
+        { "id": "sw_lan1", "modelUrl": "/models/dungeon/post_lantern.glb", "x": -4.4, "z": -7.2, "scale": 1.5 },
+        { "id": "sw_lan2", "modelUrl": "/models/dungeon/post_lantern.glb", "x": 4.4, "z": -7.2, "scale": 1.5 },
+        { "id": "sw_gate", "modelUrl": "/models/dungeon/arch_gate.glb", "x": 0, "z": -10.0, "scale": 1.65 }
+      ],
+      "pois": [
+        {
+          "id": "poi_first_mate_barnaby",
+          "label": "Talk to First Mate Barnaby",
+          "icon": "⚓",
+          "description": "A grizzled harbor master leans by the fish barrels, eyeing the ghost galleon.",
+          "x": -3.2,
+          "z": 1.6,
+          "kind": "npc",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "First Mate Barnaby",
+          "npcModelUrl": "/models/chars/players/rogue_hooded.glb",
+          "npcWeaponUrl": "/models/weapons/sword_1handed.glb",
+          "npcLine": "Blimey, am I glad to see real heroes! Captain Marrow's undead crew hijacked the wharf, and giant sharks are circling Shark-Tooth Causeway!",
+          "secretWhisper": "Barnaby winks and whispers to you alone: \"Watch that gilded sea-chest on the starboard rail—old pirates love hiding Mimics inside!\""
+        },
+        {
+          "id": "poi_wharf_shop",
+          "label": "Smuggler's Rum & Cutlass Stall",
+          "icon": "🛒",
+          "description": "Spend Gold on Runed Weapon Oil (+3 DMG), Mithril Charms, and Spiced Healing Potions!",
+          "x": -3.2,
+          "z": -2.4,
+          "kind": "shop",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Barnaby's Quartermaster",
+          "shopTitle": "Smuggler's Wharf Black Market",
+          "shopGreeting": "Heading out onto Shark-Tooth Causeway? Stock up on Runed Blade Oil and Potions before the sharks bite!"
+        },
+        {
+          "id": "poi_sea_chest",
+          "label": "Pick the Barnacle-Crusted Sea Chest",
+          "icon": "🧰",
+          "description": "A locked pirate chest sits along the pier railing—test for traps first!",
+          "x": 3.5,
+          "z": -0.6,
+          "kind": "skill_check",
+          "resolved": false,
+          "votes": [],
+          "skillStat": "DEX",
+          "skillDc": 12,
+          "skillPrompt": "Carefully pick the salty brass lock without springing a cursed pirate trap!",
+          "skillSuccessText": "Click! The lock pops open smoothly—inside gleam Spanish doubloons and a healing tonic!",
+          "skillFailText": "CHOMP! The lid flies open with jagged wooden teeth—it's a hungry Barnacle Mimic!",
+          "lootGold": 55,
+          "lootPotions": 1,
+          "skillFailDamage": 5,
+          "skillFailEncounterId": "enc_barnacle_mimic"
+        },
+        {
+          "id": "poi_pier_dilemma",
+          "label": "Crossroads: The Ghost Ferryman",
+          "icon": "⚖️",
+          "description": "A lantern-bearing skiff drifts beside the pier offering a shady harbor bargain.",
+          "x": 1.6,
+          "z": -3.4,
+          "kind": "dilemma",
+          "resolved": false,
+          "votes": [],
+          "dilemmaTitle": "The Smuggler's Bargain",
+          "dilemmaPrompt": "A spectral ferryman offers a crate of glowing rum in exchange for cutting the harbor bell rope. What does the crew decide?",
+          "dilemmaOptions": [
+            {
+              "id": "opt_raid_crate",
+              "label": "Snatch the Glowing Rum Crate",
+              "icon": "🍾",
+              "description": "Gain +40 Gold & full Mana each, but trigger a buccaneer ambush!",
+              "outcomeText": "You haul the glowing rum aboard—your spirits soar right as skeleton deckhands leap from the shadows!",
+              "goldDelta": 40,
+              "manaRestore": true,
+              "ambushEncounterId": "enc_wharf_raiders"
+            },
+            {
+              "id": "opt_ring_bell",
+              "label": "Ring the Harbor Warning Bell",
+              "icon": "🔔",
+              "description": "Bless the crew with +10 HP & +1 Potion each from grateful townsfolk!",
+              "outcomeText": "The brass bell chimes through the mist! Grateful fishermen toss healing potions and warm cider down to your party.",
+              "hpDelta": 10,
+              "potionDelta": 1
+            }
+          ]
+        },
+        {
+          "id": "poi_wharf_combat",
+          "label": "Clear the Undead Deckhands",
+          "icon": "⚔️",
+          "description": "Giant wharf rats and a skeleton buccaneer block the far end of the pier!",
+          "x": 0,
+          "z": -6.0,
+          "kind": "combat",
+          "resolved": false,
+          "votes": [],
+          "encounterId": "enc_wharf_raiders"
+        },
+        {
+          "id": "poi_to_causeway",
+          "label": "Cross to Shark-Tooth Causeway",
+          "icon": "🌊",
+          "description": "Advance through the harbor archway onto the wave-lashed causeway.",
+          "x": 0,
+          "z": -9.4,
+          "kind": "portal",
+          "resolved": false,
+          "votes": [],
+          "requiresPoiId": "poi_wharf_combat",
+          "lockedWarningSpeaker": "First Mate Barnaby",
+          "lockedWarningLine": "Hold fast, matey! Clear those undead deckhands off the pier before crossing the causeway!"
+        }
+      ]
+    },
+    {
+      "id": "shark_tooth_causeway",
+      "title": "Act II: Shark-Tooth Causeway",
+      "subtitle": "A narrow sea-bridge over surging waves where Great Sharks lunge from the deep!",
+      "layout": "chokepoint_deck",
+      "biome": "harbor",
+      "weather": "none",
+      "groundColor": "#3d4c5c",
+      "fogColor": "#081c2e",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "graveyard",
+        "titleCard": "CROSSING SHARK-TOOTH CAUSEWAY",
+        "narration": "Waves crash against the pilings as the crew marches out along the fog-shrouded sea-bridge toward the sunken galleon."
+      },
+      "props": [
+        { "id": "sc_ship", "modelUrl": "/models/props/sail_ship.glb", "x": 10.6, "y": -1.55, "z": -4.0, "rotation": -0.3, "scale": 2.6 },
+        { "id": "sc_statue", "modelUrl": "/models/props/statue_head.glb", "x": -3.8, "z": 1.6, "rotation": 0.65, "scale": 1.9 },
+        { "id": "sc_chest", "modelUrl": "/models/dungeon/chest_large_gold.glb", "x": 3.7, "z": -1.0, "rotation": -1.5, "scale": 1.45 },
+        { "id": "sc_bar1", "modelUrl": "/models/dungeon/barrel_small_stack.glb", "x": -3.9, "z": -5.6, "scale": 1.5 },
+        { "id": "sc_bar2", "modelUrl": "/models/resources/food_barrel_fish.glb", "x": 3.9, "z": 2.4, "scale": 1.6 },
+        { "id": "sc_lan1", "modelUrl": "/models/dungeon/lantern_standing.glb", "x": -4.2, "z": -2.2, "scale": 1.6 },
+        { "id": "sc_lan2", "modelUrl": "/models/dungeon/lantern_standing.glb", "x": 4.2, "z": -5.6, "scale": 1.6 },
+        { "id": "sc_gate", "modelUrl": "/models/dungeon/arch_gate.glb", "x": 0, "z": -9.8, "scale": 1.7 }
+      ],
+      "pois": [
+        {
+          "id": "poi_sea_riddle",
+          "label": "Consult the Barnacle Figurehead",
+          "icon": "🗿",
+          "description": "An ancient carved ship figurehead speaks in a booming sea-captain's voice.",
+          "x": -3.2,
+          "z": 1.6,
+          "kind": "riddle",
+          "resolved": false,
+          "votes": [],
+          "riddleSpeaker": "Old Barnacle Figurehead",
+          "riddleQuestion": "I have cities with no houses, mountains with no trees, and oceans with no fish. Every pirate captain guards me closely. What am I?",
+          "riddleHint": "X marks the spot on one of these!",
+          "riddleAnswers": ["map", "treasure map", "chart", "atlas"],
+          "riddleRewardGold": 55,
+          "riddleRewardPotions": 1,
+          "riddleBonusDamage": 2
+        },
+        {
+          "id": "poi_causeway_chest",
+          "label": "Open the Captain's Strongbox",
+          "icon": "💰",
+          "description": "A heavy gold-trimmed chest lashed to the bridge rail.",
+          "x": 3.4,
+          "z": -1.0,
+          "kind": "chest",
+          "resolved": false,
+          "votes": [],
+          "lootGold": 60,
+          "lootPotions": 1
+        },
+        {
+          "id": "poi_shark_ambush",
+          "label": "Battle the Great Reef Sharks!",
+          "icon": "🦈",
+          "description": "Massive jaws snap over the deck as Great Sharks and skeletal raiders attack!",
+          "x": 0,
+          "z": -5.2,
+          "kind": "combat",
+          "resolved": false,
+          "votes": [],
+          "encounterId": "enc_shark_causeway"
+        },
+        {
+          "id": "poi_to_galleon_vault",
+          "label": "Descend to the Sunken Galleon Vault",
+          "icon": "🏴‍☠️",
+          "description": "Step down the sea-gate stairs into Captain Marrow's glittering treasure vault!",
+          "x": 0,
+          "z": -9.2,
+          "kind": "portal",
+          "resolved": false,
+          "votes": [],
+          "requiresPoiId": "poi_shark_ambush",
+          "lockedWarningSpeaker": "Old Barnacle Figurehead",
+          "lockedWarningLine": "Ye cannot pass while the Great Sharks patrol the causeway! Defeat the sea beasts first!"
+        }
+      ]
+    },
+    {
+      "id": "sunken_galleon_vault",
+      "title": "Act III: The Sunken Galleon Vault",
+      "subtitle": "Mountains of gold bullion surround a raised treasure dais where Captain Marrow reigns!",
+      "layout": "boss_dais",
+      "biome": "treasure",
+      "weather": "embers",
+      "stageTier": 4,
+      "groundColor": "#272230",
+      "fogColor": "#14101f",
+      "ambientAudio": "/audio/sfx/amb_boss.mp3",
+      "travelIn": {
+        "style": "stairs",
+        "titleCard": "DESCENDING INTO THE SUNKEN VAULT",
+        "narration": "Torches flicker off towering stacks of gold coins as the heroes descend the drenched stone steps into Captain Marrow's secret vault."
+      },
+      "props": [
+        { "id": "gv_g1", "modelUrl": "/models/resources/gold_bars_stack_large.glb", "x": -6.8, "z": 1.6, "scale": 2.4 },
+        { "id": "gv_g2", "modelUrl": "/models/resources/gold_bars_stack_large.glb", "x": 6.8, "z": 1.6, "scale": 2.4 },
+        { "id": "gv_c1", "modelUrl": "/models/dungeon/coin_stack_large.glb", "x": -4.4, "z": -6.8, "scale": 2.2 },
+        { "id": "gv_c2", "modelUrl": "/models/dungeon/coin_stack_large.glb", "x": 4.4, "z": -6.8, "scale": 2.2 },
+        { "id": "gv_c3", "modelUrl": "/models/dungeon/coin_stack_large.glb", "x": -7.4, "z": -2.4, "scale": 2.1 },
+        { "id": "gv_c4", "modelUrl": "/models/dungeon/coin_stack_large.glb", "x": 7.4, "z": -2.4, "scale": 2.1 },
+        { "id": "gv_fire1", "modelUrl": "/models/props/bonfire.glb", "x": -5.0, "z": -0.2, "scale": 3.4, "hasFireLight": true },
+        { "id": "gv_fire2", "modelUrl": "/models/props/bonfire.glb", "x": 5.0, "z": -0.2, "scale": 3.4, "hasFireLight": true },
+        { "id": "gv_chest", "modelUrl": "/models/dungeon/chest_large_gold.glb", "x": -5.6, "z": 2.6, "rotation": 0.9, "scale": 1.6 }
+      ],
+      "pois": [
+        {
+          "id": "poi_vault_chest",
+          "label": "Loot the Royal Doubloon Chest",
+          "icon": "💎",
+          "description": "Overflowing pirate gold and emergency healing tonics beside the bullion stack.",
+          "x": -5.4,
+          "z": 2.6,
+          "kind": "chest",
+          "resolved": false,
+          "votes": [],
+          "lootGold": 80,
+          "lootPotions": 2
+        },
+        {
+          "id": "poi_boss_marrow",
+          "label": "Confront Captain Marrow, Pirate Lich!",
+          "icon": "💀",
+          "description": "The Dread Pirate Lich towers atop the golden rune dais, flanked by his cursed guard!",
+          "x": 0,
+          "z": -5.4,
+          "kind": "victory",
+          "resolved": false,
+          "votes": [],
+          "encounterId": "enc_boss_marrow"
+        }
+      ]
+    }
+  ],
+  "encounters": {
+    "enc_barnacle_mimic": [
+      {
+        "id": "barnacle_mimic_1",
+        "name": "Barnacle Sea Mimic",
+        "modelUrl": "/models/dungeon/chest_mimic.glb",
+        "baseHp": 30,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": 3.2,
+        "z": -1.4,
+        "attackName": "Splinter Chomp"
+      }
+    ],
+    "enc_wharf_raiders": [
+      {
+        "id": "wharf_rat_1",
+        "name": "Giant Bilge Rat",
+        "modelUrl": "/models/creatures/rat.glb",
+        "baseHp": 18,
+        "ac": 11,
+        "attackBonus": 3,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": -2.8,
+        "z": -3.2,
+        "attackName": "Gnaw"
+      },
+      {
+        "id": "wharf_skelly_1",
+        "name": "Skeleton Deckhand",
+        "modelUrl": "/models/chars/enemies/skeleton_rogue.glb",
+        "weaponUrl": "/models/weapons/skeleton_blade.glb",
+        "baseHp": 24,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": 2.6,
+        "z": -3.6,
+        "attackName": "Cutlass Slash"
+      }
+    ],
+    "enc_shark_causeway": [
+      {
+        "id": "great_shark_1",
+        "name": "Great Reef Shark",
+        "modelUrl": "/models/creatures/shark.glb",
+        "baseHp": 42,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d10+3",
+        "isBoss": true,
+        "x": 0,
+        "z": -4.6,
+        "attackName": "Tidal Jaws"
+      },
+      {
+        "id": "causeway_rat_1",
+        "name": "Pier Scavenger Rat",
+        "modelUrl": "/models/creatures/rat.glb",
+        "baseHp": 18,
+        "ac": 11,
+        "attackBonus": 4,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": -3.0,
+        "z": -2.6,
+        "attackName": "Bite"
+      },
+      {
+        "id": "causeway_buccaneer",
+        "name": "Cursed Buccaneer",
+        "modelUrl": "/models/chars/enemies/skeleton_warrior.glb",
+        "weaponUrl": "/models/weapons/skeleton_axe.glb",
+        "baseHp": 26,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": 3.0,
+        "z": -2.8,
+        "attackName": "Boarding Axe"
+      }
+    ],
+    "enc_boss_marrow": [
+      {
+        "id": "captain_marrow_boss",
+        "name": "Captain Marrow, Dread Pirate Lich",
+        "modelUrl": "/models/chars/enemies/necromancer.glb",
+        "weaponUrl": "/models/weapons/skeleton_staff.glb",
+        "baseHp": 76,
+        "ac": 13,
+        "attackBonus": 6,
+        "damageDice": "2d6+4",
+        "isBoss": true,
+        "x": 0,
+        "z": -5.6,
+        "attackName": "Spectral Broadside",
+        "projectileFx": "frost"
+      },
+      {
+        "id": "vault_shark_1",
+        "name": "Ghostly Vault Shark",
+        "modelUrl": "/models/creatures/shark.glb",
+        "baseHp": 24,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": -3.6,
+        "z": -4.2,
+        "attackName": "Frenzy Bite"
+      },
+      {
+        "id": "vault_first_mate",
+        "name": "Undead First Mate",
+        "modelUrl": "/models/chars/enemies/skeleton_rogue.glb",
+        "weaponUrl": "/models/weapons/skeleton_blade.glb",
+        "baseHp": 24,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": 3.6,
+        "z": -4.2,
+        "attackName": "Cursed Sabre"
+      }
+    ]
+  }
+}
