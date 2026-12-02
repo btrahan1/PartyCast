@@ -493,18 +493,21 @@ class TVApp {
         return;
       }
       try {
-        // Gemma models reject role:'system' in WebLLM templates — merge into user prompt safely!
+        // Gemma rejects role:'system'; Qwen3/3.5 uses /no_think + enable_thinking:false to skip <think> blocks!
         const isGemma = /gemma/i.test(this.webgpuLoadedModel);
+        const isQwen3 = /qwen3/i.test(this.webgpuLoadedModel);
+        const finalUserPrompt = isQwen3 ? `${userPrompt}\n/no_think` : userPrompt;
         const messages = isGemma
-          ? [{ role: 'user', content: `${systemPrompt}\n\n${userPrompt}` }]
+          ? [{ role: 'user', content: `${systemPrompt}\n\n${finalUserPrompt}` }]
           : [
               { role: 'system', content: systemPrompt },
-              { role: 'user', content: userPrompt }
+              { role: 'user', content: finalUserPrompt }
             ];
         const reply = await this.webgpuEngine.chat.completions.create({
           messages,
           max_tokens: maxTokens,
-          temperature: 0.75
+          temperature: 0.75,
+          ...(isQwen3 ? { extra_body: { enable_thinking: false } } : {})
         });
         const content = reply?.choices?.[0]?.message?.content || null;
         if (content) {

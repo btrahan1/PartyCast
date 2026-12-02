@@ -52,14 +52,21 @@ export class AIDungeonMaster {
     }
   }
 
+  private cleanLlmOutput(raw: string): string | null {
+    let clean = raw
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/<think>[\s\S]*$/gi, '')
+      .trim();
+    clean = clean.replace(/^["']|["']$/g, '').trim();
+    return clean || null;
+  }
+
   private async queryQwen(systemPrompt: string, userPrompt: string, maxTokens = 60): Promise<string | null> {
     if (this.provider === 'webllm' && this.webllmInvoker) {
       try {
         const text = await this.webllmInvoker(systemPrompt, userPrompt, maxTokens);
         if (!text) return null;
-        let clean = text;
-        if (clean.includes('</think>')) clean = clean.split('</think>')[1].trim();
-        return clean.replace(/^["']|["']$/g, '').trim() || null;
+        return this.cleanLlmOutput(text);
       } catch {
         return null;
       }
@@ -85,11 +92,8 @@ export class AIDungeonMaster {
       });
       if (!res.ok) return null;
       const data: any = await res.json();
-      let text: string = data?.choices?.[0]?.message?.content || '';
-      if (text.includes('</think>')) {
-        text = text.split('</think>')[1].trim();
-      }
-      return text.replace(/^["']|["']$/g, '').trim() || null;
+      const text: string = data?.choices?.[0]?.message?.content || '';
+      return this.cleanLlmOutput(text);
     } catch {
       return null;
     }
