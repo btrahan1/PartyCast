@@ -1168,7 +1168,7 @@ class TVApp {
       this.send({ type: 'tv.audio_state', busy: false, narrationId: id });
       return;
     }
-    if (this.voiceQueue.length >= 4) {
+    if (this.voiceQueue.length >= 2) {
       this.voiceQueue.shift();
     }
     this.voiceQueue.push({ id, text, speaker });

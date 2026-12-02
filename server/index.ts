@@ -159,6 +159,9 @@ class PartyCastGame {
   private enemyTurnTimer: NodeJS.Timeout | null = null;
   private speechSafetyTimer: NodeJS.Timeout | null = null;
   private pendingAfterSpeech: (() => void) | null = null;
+  private pendingSpeechId: string | null = null;
+  private lastNarrationId = '';
+  private lastNarrationAt = 0;
   private tvAudioBusy = false;
   private cutsceneId = 0;
   private cutsceneActive = false;
@@ -352,10 +355,13 @@ class PartyCastGame {
   }
 
   private addLog(speaker: string, text: string, kind: NarrationEntry['kind'] = 'dm'): void {
+    const id = `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    this.lastNarrationId = id;
+    this.lastNarrationAt = Date.now();
     this.state.dmSpeaker = speaker;
     this.state.dmNarration = text;
     this.state.narrationLog.unshift({
-      id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id,
       speaker,
       text,
       timestamp: Date.now(),
@@ -366,15 +372,20 @@ class PartyCastGame {
     }
   }
 
-  private onTvAudioState(busy: boolean): void {
+  private onTvAudioState(busy: boolean, narrationId?: string): void {
     this.tvAudioBusy = busy;
     if (!busy && this.pendingAfterSpeech) {
+      // Ignore stale busy:false from an earlier line while the newest narration is still loading/speaking!
+      if (this.pendingSpeechId && narrationId && narrationId !== this.pendingSpeechId) {
+        return;
+      }
       if (this.speechSafetyTimer) {
         clearTimeout(this.speechSafetyTimer);
         this.speechSafetyTimer = null;
       }
       const fn = this.pendingAfterSpeech;
       this.pendingAfterSpeech = null;
+      this.pendingSpeechId = null;
       fn();
     }
   }
@@ -383,6 +394,7 @@ class PartyCastGame {
     if (this.enemyTurnTimer) clearTimeout(this.enemyTurnTimer);
     if (this.speechSafetyTimer) clearTimeout(this.speechSafetyTimer);
     this.pendingAfterSpeech = null;
+    this.pendingSpeechId = null;
 
     if (this.tvSockets.size === 0) {
       this.enemyTurnTimer = setTimeout(fn, 1100);
@@ -395,16 +407,18 @@ class PartyCastGame {
         this.speechSafetyTimer = null;
       }
       this.pendingAfterSpeech = null;
+      this.pendingSpeechId = null;
       this.enemyTurnTimer = setTimeout(fn, pauseAfterSpeechMs);
     };
 
     this.pendingAfterSpeech = trigger;
+    this.pendingSpeechId = this.lastNarrationId || null;
     // Safety fallback in case TV audio autoplay hasn't unlocked yet or tab disconnects
     this.speechSafetyTimer = setTimeout(() => {
       if (this.pendingAfterSpeech === trigger) {
         trigger();
       }
-    }, 9500);
+    }, 14000);
   }
 
   private clearAllTimers(): void {
@@ -415,6 +429,7 @@ class PartyCastGame {
     this.enemyTurnTimer = null;
     this.speechSafetyTimer = null;
     this.pendingAfterSpeech = null;
+    this.pendingSpeechId = null;
   }
 
   public async handleMessage(ws: WebSocket, msg: ClientMessage): Promise<void> {
@@ -433,7 +448,7 @@ class PartyCastGame {
         break;
 
       case 'tv.audio_state':
-        this.onTvAudioState(msg.busy);
+        this.onTvAudioState(msg.busy, msg.narrationId);
         break;
 
       case 'player.join':
@@ -951,15 +966,18 @@ class PartyCastGame {
       this.cutsceneActive ||
       this.pendingTravelSceneIdx !== null ||
       this.tvAudioBusy ||
-      this.state.dmThinking
+      this.pendingAfterSpeech !== null ||
+      this.botTurnInFlight.size > 0 ||
+      this.state.dmThinking ||
+      Date.now() - this.lastNarrationAt < 1400
     ) {
       return;
     }
 
     if (this.state.phase === 'combat') {
-      // Combat is already driven by bots; gently nudge if timer ever stalled
-      if (!this.enemyTurnTimer && this.isNextTurnAuto()) {
-        this.scheduleNextAutoTurnIfNeeded(800);
+      // Combat is already driven by bots + runAfterTvSpeech; nudge ONLY if genuinely idle!
+      if (!this.enemyTurnTimer && !this.pendingAfterSpeech && this.botTurnInFlight.size === 0 && this.isNextTurnAuto()) {
+        this.scheduleNextAutoTurnIfNeeded(900);
       }
       return;
     }
