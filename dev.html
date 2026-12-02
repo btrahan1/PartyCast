@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PartyCast — 5-Phone Dev Simulator</title>
+  <link rel="stylesheet" href="/src/dev/dev.css" />
+</head>
+<body>
+  <div id="dev-app">
+    <header id="dev-bar">
+      <div class="dev-left">
+        <span class="dev-badge">🧪 PartyCast Simulator</span>
+        <label class="dev-control">
+          Simulated Phones:
+          <select id="select-phone-count">
+            <option value="2">2 Phones</option>
+            <option value="3" selected>3 Phones</option>
+            <option value="4">4 Phones</option>
+            <option value="5">5 Phones</option>
+          </select>
+        </label>
+        <button id="btn-sim-join-all" class="dev-btn gold">⚡ Auto-Join All Phones</button>
+        <label class="dev-toggle">
+          <input type="checkbox" id="chk-auto-bot" />
+          🤖 Auto-Play Combat Turns
+        </label>
+        <label class="dev-control">
+          Bot Brain:
+          <select id="select-bot-brain">
+            <option value="tactical" selected>⚡ Smart Tactical AI (0ms)</option>
+            <option value="qwen">🧠 Qwen 27B Companion Brain</option>
+          </select>
+        </label>
+      </div>
+      <div class="dev-right">
+        <a href="/tv" target="_blank" class="dev-btn">📺 Open TV Standalone</a>
+        <a href="/play" target="_blank" class="dev-btn">📱 Open Phone PWA</a>
+      </div>
+    </header>
+
+    <div id="dev-workspace">
+      <div class="tv-frame-wrap">
+        <div class="frame-label">📺 LIVING ROOM TV (/tv)</div>
+        <iframe id="tv-iframe" src="/tv"></iframe>
+      </div>
+
+      <div id="phones-dock" class="phones-dock"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/dev/dev-main.ts"></script>
+</body>
+</html>

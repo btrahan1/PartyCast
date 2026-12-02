@@ -1,0 +1,651 @@
+{
+  "id": "custom_quest_a_pirate_dragon_and__ic9",
+  "title": "Quest: A pirate dragon and giant cr",
+  "badge": "✨ AI FORGED QUEST",
+  "tagline": "Stop Dread Lord Vexis in a brand-new adventure forged just for tonight!",
+  "description": "A pirate dragon and giant crabs raided Smuggler's Harbor and hoarded the treasure in a mountain of gold! Gather your heroes, uncover secrets, and defeat Dread Lord Vexis in an unforgettable 3D quest!",
+  "recommendedVoice": "sage",
+  "lobbyIntro": "Stop Dread Lord Vexis in a brand-new adventure forged just for tonight! Scan the QR code on your phone to join this custom AI-forged adventure!",
+  "victoryText": "VICTORY! Dread Lord Vexis is vanquished, and legends of your heroic triumph will be told for ages!",
+  "cutscene": {
+    "titleCard": "QUEST: A PIRATE DRAGON AND GIANT CR",
+    "beat1Narration": "Peace never lasts long when Dread Lord Vexis has a scheme brewing nearby.",
+    "cameo": {
+      "name": "Dread Lord Vexis",
+      "speakerVoice": "villain",
+      "modelUrl": "/models/creatures/dragonevolved.glb",
+      "x": 6.6,
+      "z": 2.2,
+      "facing": -2.2,
+      "height": 3.3,
+      "color": "#f97316",
+      "projectileFx": "fire",
+      "targetX": 0,
+      "targetZ": -1,
+      "speech": "Fools! Everything here belongs to Dread Lord Vexis now!"
+    },
+    "beat3NarrationTemplate": "Only {partyList} can stop Dread Lord Vexis and turn the tide! Raise your blades and begin!"
+  },
+  "scenes": [
+    {
+      "id": "act1_hub",
+      "title": "Act I: Gathering Point",
+      "subtitle": "Heroes assemble as trouble brews on the horizon.",
+      "biome": "harbor",
+      "weather": "none",
+      "groundColor": "#155e75",
+      "fogColor": "#0c273b",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "props": [
+        {
+          "id": "hd_d1",
+          "modelUrl": "/models/props/dock_platform.glb",
+          "x": 0,
+          "z": 1,
+          "scale": 3.4
+        },
+        {
+          "id": "hd_d2",
+          "modelUrl": "/models/props/dock_platform.glb",
+          "x": -6.5,
+          "z": -2.5,
+          "scale": 2.8
+        },
+        {
+          "id": "hd_d3",
+          "modelUrl": "/models/props/dock_platform.glb",
+          "x": 6.5,
+          "z": -2.5,
+          "scale": 2.8
+        },
+        {
+          "id": "hd_d4",
+          "modelUrl": "/models/props/dock_platform.glb",
+          "x": 0,
+          "z": -7.5,
+          "scale": 3.2
+        },
+        {
+          "id": "hd_b1",
+          "modelUrl": "/models/props/rowboat.glb",
+          "x": -10.2,
+          "z": 2.6,
+          "rotation": 0.6,
+          "scale": 2
+        },
+        {
+          "id": "hd_b2",
+          "modelUrl": "/models/props/rowboat.glb",
+          "x": 10.2,
+          "z": -5.5,
+          "rotation": -0.9,
+          "scale": 2.1
+        },
+        {
+          "id": "hd_fire",
+          "modelUrl": "/models/props/bonfire.glb",
+          "x": 0,
+          "z": -1.2,
+          "scale": 4,
+          "hasFireLight": true
+        },
+        {
+          "id": "hd_fish",
+          "modelUrl": "/models/resources/food_barrel_fish.glb",
+          "x": -4.2,
+          "z": -6.5,
+          "scale": 2
+        },
+        {
+          "id": "hd_cr1",
+          "modelUrl": "/models/dungeon/crates_stacked.glb",
+          "x": 6.6,
+          "z": -2.4,
+          "scale": 1.6
+        },
+        {
+          "id": "hd_gem",
+          "modelUrl": "/models/resources/gems_sack.glb",
+          "x": 4.2,
+          "z": -6.8,
+          "scale": 2.2
+        },
+        {
+          "id": "hd_l1",
+          "modelUrl": "/models/dungeon/lantern_standing.glb",
+          "x": -3.2,
+          "z": -7.2,
+          "scale": 1.8
+        },
+        {
+          "id": "hd_l2",
+          "modelUrl": "/models/dungeon/lantern_standing.glb",
+          "x": 3.2,
+          "z": -7.2,
+          "scale": 1.8
+        },
+        {
+          "id": "hd_r1",
+          "modelUrl": "/models/props/rock_tall_a.glb",
+          "x": -12.5,
+          "z": -9.5,
+          "scale": 2.2
+        },
+        {
+          "id": "hd_r2",
+          "modelUrl": "/models/props/rock_large_d.glb",
+          "x": 12.2,
+          "z": -9,
+          "scale": 2.4
+        },
+        {
+          "id": "hd_ban",
+          "modelUrl": "/models/dungeon/banner_blue.glb",
+          "x": 8.6,
+          "z": 3.5,
+          "scale": 1.5
+        }
+      ],
+      "pois": [
+        {
+          "id": "poi_gen_npc",
+          "label": "Talk to Scout Aldric",
+          "icon": "🗣️",
+          "description": "Scout Aldric urgently waves the party over!",
+          "x": -5.4,
+          "z": -2.8,
+          "kind": "npc",
+          "npcSpeaker": "Scout Aldric",
+          "npcModelUrl": "/models/chars/players/ranger.glb",
+          "npcWeaponUrl": "/models/weapons/crossbow_1handed.glb",
+          "npcLine": "Thank goodness you arrived! Dread Lord Vexis's minions just stormed through here — hurry after them!",
+          "secretWhisper": "Psst! Watch out for the gleaming chest ahead — I swear I saw it blink!",
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_gen_shop",
+          "label": "Traveler’s Gear & Elixirs",
+          "icon": "🛒",
+          "description": "Spend Gold on Potions, Runed Oil (+3 DMG), and Mithril Charms!",
+          "x": -7,
+          "z": 1.5,
+          "kind": "shop",
+          "npcSpeaker": "Peddler Pip",
+          "npcModelUrl": "/models/chars/players/rogue_hooded.glb",
+          "npcWeaponUrl": "/models/tools/torch.glb",
+          "shopTitle": "Traveler’s Gear & Elixirs",
+          "shopGreeting": "Stock up on Runed Oil, Mithril Charms, and Potions before facing the boss!",
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_gen_chest",
+          "label": "Grab Starter Supplies",
+          "icon": "🎁",
+          "description": "Gold coins and healing elixirs stashed for bold adventurers.",
+          "x": 6.4,
+          "z": -2.2,
+          "kind": "chest",
+          "lootGold": 45,
+          "lootPotions": 1,
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_gen_exit1",
+          "label": "Head to The Perilous Crossing",
+          "icon": "🚪",
+          "description": "Set out from safety into the heart of the adventure!",
+          "x": 8.2,
+          "z": 3.8,
+          "kind": "portal",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    },
+    {
+      "id": "act2_mid",
+      "title": "Act II: The Perilous Crossing",
+      "subtitle": "Ambushes, riddles, and crossroads block the road ahead.",
+      "biome": "harbor",
+      "weather": "none",
+      "groundColor": "#155e75",
+      "fogColor": "#0b2538",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "ember_road",
+        "titleCard": "ACT II: THE PERILOUS CROSSING",
+        "narration": "With supplies packed and weapons drawn, the heroes march boldly toward the next frontier."
+      },
+      "props": [
+        {
+          "id": "hc_d1",
+          "modelUrl": "/models/props/dock_platform.glb",
+          "x": 0,
+          "z": -0.5,
+          "scale": 3.5
+        },
+        {
+          "id": "hc_d2",
+          "modelUrl": "/models/props/dock_platform.glb",
+          "x": 0,
+          "z": -7.2,
+          "scale": 3.2
+        },
+        {
+          "id": "hc_b1",
+          "modelUrl": "/models/props/rowboat.glb",
+          "x": -9.5,
+          "z": -3.5,
+          "rotation": 0.5,
+          "scale": 2.1
+        },
+        {
+          "id": "hc_b2",
+          "modelUrl": "/models/props/rowboat.glb",
+          "x": 9.5,
+          "z": -3.5,
+          "rotation": -0.5,
+          "scale": 2.1
+        },
+        {
+          "id": "hc_r1",
+          "modelUrl": "/models/props/rock_tall_a.glb",
+          "x": -10.5,
+          "z": -8.5,
+          "scale": 2.4
+        },
+        {
+          "id": "hc_r2",
+          "modelUrl": "/models/props/rock_large_f.glb",
+          "x": 10.5,
+          "z": -8.5,
+          "scale": 2.4
+        },
+        {
+          "id": "hc_gate",
+          "modelUrl": "/models/dungeon/arch_gate.glb",
+          "x": 0,
+          "z": -9.5,
+          "scale": 1.7
+        },
+        {
+          "id": "hc_fire",
+          "modelUrl": "/models/props/bonfire.glb",
+          "x": 0,
+          "z": -1.2,
+          "scale": 3.8,
+          "hasFireLight": true
+        },
+        {
+          "id": "hc_ch",
+          "modelUrl": "/models/dungeon/chest_large_gold.glb",
+          "x": 6.2,
+          "z": -2.2,
+          "rotation": -0.8,
+          "scale": 1.5
+        },
+        {
+          "id": "hc_st",
+          "modelUrl": "/models/props/statue_head.glb",
+          "x": -5.6,
+          "z": 1.6,
+          "rotation": 0.75,
+          "scale": 1.75
+        },
+        {
+          "id": "hc_sh",
+          "modelUrl": "/models/dungeon/shrine_candles.glb",
+          "x": 5.4,
+          "z": 2.2,
+          "rotation": -0.8,
+          "scale": 1.5
+        }
+      ],
+      "pois": [
+        {
+          "id": "poi_gen_mid_combat",
+          "label": "Ambush by Dread Lord Vexis’s Raiders!",
+          "icon": "⚔️",
+          "description": "Fierce minions leap out to block your advance!",
+          "x": -1,
+          "z": -3.2,
+          "kind": "combat",
+          "encounterId": "mid_encounter",
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_gen_mimic_check",
+          "label": "Inspect the Twitching Treasure Chest",
+          "icon": "🎲",
+          "description": "Suspicious treasure chest — roll DEX to disarm!",
+          "x": 6.2,
+          "z": -2.2,
+          "kind": "skill_check",
+          "skillStat": "DEX",
+          "skillDc": 13,
+          "skillPrompt": "Carefully disarm the suspicious latch before whatever is inside snaps!",
+          "skillSuccessText": "Clean work! You pop the latch safely and claim the gleaming hoard!",
+          "skillFailText": "CHOMP! The chest bursts open with razor teeth — IT’S A MIMIC!",
+          "skillFailEncounterId": "mimic_ambush",
+          "lootGold": 65,
+          "lootPotions": 1,
+          "skillBonusDamage": 1,
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_gen_riddle",
+          "label": "Consult Ancient Stone Oracle",
+          "icon": "🗿",
+          "description": "An ancient carved head offers a riddle for a powerful blessing!",
+          "x": -5.6,
+          "z": 1.6,
+          "kind": "riddle",
+          "riddleSpeaker": "Ancient Stone Oracle",
+          "riddleQuestion": "The more you take, the more you leave behind. What am I?",
+          "riddleHint": "Look down at the trail behind your boots!",
+          "riddleAnswers": [
+            "footsteps",
+            "steps",
+            "tracks"
+          ],
+          "riddleRewardGold": 65,
+          "riddleRewardPotions": 1,
+          "riddleBonusDamage": 2,
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_gen_dilemma",
+          "label": "The Ancient Crossroads Altar",
+          "icon": "⚖️",
+          "description": "Do you honor the ancient spirits for a blessing, or pocket the glittering offerings?",
+          "x": 5.4,
+          "z": 2.2,
+          "kind": "dilemma",
+          "dilemmaTitle": "The Ancient Crossroads Altar",
+          "dilemmaPrompt": "Do you honor the ancient spirits for a blessing, or pocket the glittering offerings?",
+          "dilemmaOptions": [
+            {
+              "id": "gen_opt_a",
+              "label": "Offer Respect & Claim Blessing",
+              "icon": "✨",
+              "description": "Restore +12 HP, Full Mana, and gain +2 Permanent DMG!",
+              "outcomeText": "Golden light surges through the party (+12 HP, Full Mana, +2 Permanent DMG)!",
+              "hpDelta": 12,
+              "manaRestore": true,
+              "bonusDamageDelta": 2
+            },
+            {
+              "id": "gen_opt_b",
+              "label": "Grab the Glittering Treasure",
+              "icon": "💰",
+              "description": "Pocket +70 Gold each, risking a sharp arcane zap (-5 HP)!",
+              "outcomeText": "Every hero snags +70 Gold, though a cheeky ward zaps you (-5 HP)!",
+              "goldDelta": 70,
+              "hpDelta": -5
+            }
+          ],
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_gen_exit2",
+          "label": "Advance to Lair of Dread Lord Vexis",
+          "icon": "🗝️",
+          "description": "Unlocks once the raiders are defeated!",
+          "x": 0,
+          "z": -8.2,
+          "kind": "portal",
+          "requiresPoiId": "poi_gen_mid_combat",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    },
+    {
+      "id": "act3_boss",
+      "title": "Act III: Lair of Dread Lord Vexis",
+      "subtitle": "Dread Lord Vexis awaits for the final showdown!",
+      "biome": "treasure",
+      "weather": "embers",
+      "groundColor": "#2a2230",
+      "fogColor": "#1a1118",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "stairs",
+        "titleCard": "ACT III: LAIR OF DREAD LORD VEXIS",
+        "narration": "Torchlight flickers ahead as the party advances straight into Dread Lord Vexis's inner lair!"
+      },
+      "props": [
+        {
+          "id": "dv_arch",
+          "modelUrl": "/models/dungeon/arch.glb",
+          "x": 0,
+          "z": -9.8,
+          "scale": 1.9
+        },
+        {
+          "id": "dv_m1",
+          "modelUrl": "/models/resources/money_pile_large.glb",
+          "x": -4.8,
+          "z": -7.2,
+          "scale": 2.6
+        },
+        {
+          "id": "dv_m2",
+          "modelUrl": "/models/resources/money_pile_large.glb",
+          "x": 4.8,
+          "z": -7.2,
+          "scale": 2.6
+        },
+        {
+          "id": "dv_gb1",
+          "modelUrl": "/models/resources/gold_bars_stack_large.glb",
+          "x": -6.8,
+          "z": -2.5,
+          "scale": 2.5
+        },
+        {
+          "id": "dv_gb2",
+          "modelUrl": "/models/resources/gold_bars_stack_large.glb",
+          "x": 6.8,
+          "z": -2.5,
+          "scale": 2.5
+        },
+        {
+          "id": "dv_gp",
+          "modelUrl": "/models/resources/gems_pile_large.glb",
+          "x": 0,
+          "z": -7.6,
+          "scale": 2.6
+        },
+        {
+          "id": "dv_sw1",
+          "modelUrl": "/models/dungeon/sword_shield_gold.glb",
+          "x": -3.2,
+          "z": -9,
+          "scale": 2.2
+        },
+        {
+          "id": "dv_sw2",
+          "modelUrl": "/models/dungeon/sword_shield_gold.glb",
+          "x": 3.2,
+          "z": -9,
+          "scale": 2.2
+        },
+        {
+          "id": "dv_p1",
+          "modelUrl": "/models/dungeon/pillar_decorated.glb",
+          "x": -6.5,
+          "z": -6.5,
+          "scale": 1.7
+        },
+        {
+          "id": "dv_p2",
+          "modelUrl": "/models/dungeon/pillar_decorated.glb",
+          "x": 6.5,
+          "z": -6.5,
+          "scale": 1.7
+        },
+        {
+          "id": "dv_f1",
+          "modelUrl": "/models/props/bonfire.glb",
+          "x": -4.2,
+          "z": -4.6,
+          "scale": 3.8,
+          "hasFireLight": true
+        },
+        {
+          "id": "dv_f2",
+          "modelUrl": "/models/props/bonfire.glb",
+          "x": 4.2,
+          "z": -4.6,
+          "scale": 3.8,
+          "hasFireLight": true
+        }
+      ],
+      "pois": [
+        {
+          "id": "poi_gen_boss",
+          "label": "Confront Dread Lord Vexis!",
+          "icon": "👑",
+          "description": "Dread Lord Vexis rises to face the party in the final battle!",
+          "x": 0,
+          "z": -5.2,
+          "kind": "combat",
+          "encounterId": "boss_encounter",
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_gen_victory",
+          "label": "Claim Victory Over Dread Lord Vexis!",
+          "icon": "🏆",
+          "description": "Secure the treasure and celebrate your heroic win!",
+          "x": 0,
+          "z": -7.8,
+          "kind": "victory",
+          "requiresPoiId": "poi_gen_boss",
+          "lockedWarningSpeaker": "Dread Lord Vexis",
+          "lockedWarningLine": "Fools! Everything here belongs to Dread Lord Vexis now!",
+          "encounterId": "boss_encounter",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    }
+  ],
+  "encounters": {
+    "mid_encounter": [
+      {
+        "id": "gen_mid_1",
+        "name": "Crab Raider",
+        "modelUrl": "/models/creatures/crabenemy.glb",
+        "baseHp": 24,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": -3.4,
+        "z": -4.4,
+        "attackName": "Colossal Pincer",
+        "projectileFx": "none"
+      },
+      {
+        "id": "gen_mid_2",
+        "name": "Alpha Wolf",
+        "modelUrl": "/models/creatures/wolf.glb",
+        "baseHp": 28,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d8+3",
+        "isBoss": false,
+        "x": 0,
+        "z": -5.2,
+        "attackName": "Savage Bite",
+        "projectileFx": "none"
+      },
+      {
+        "id": "gen_mid_3",
+        "name": "Skeleton Scout",
+        "modelUrl": "/models/chars/enemies/skeleton_warrior.glb",
+        "weaponUrl": "/models/weapons/skeleton_blade.glb",
+        "shieldUrl": "/models/weapons/skeleton_shield_large_a.glb",
+        "baseHp": 22,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d6+3",
+        "isBoss": false,
+        "x": 3.4,
+        "z": -4.4,
+        "attackName": "Bone Slash",
+        "projectileFx": "none"
+      }
+    ],
+    "boss_encounter": [
+      {
+        "id": "gen_boss_main",
+        "name": "Dread Lord Vexis",
+        "modelUrl": "/models/creatures/dragonevolved.glb",
+        "baseHp": 58,
+        "ac": 14,
+        "attackBonus": 6,
+        "damageDice": "2d6+4",
+        "isBoss": true,
+        "x": 0,
+        "z": -5.5,
+        "attackName": "Cataclysm Strike",
+        "projectileFx": "fire"
+      },
+      {
+        "id": "gen_boss_guard_l",
+        "name": "Royal Crab",
+        "modelUrl": "/models/creatures/crabenemy.glb",
+        "baseHp": 30,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d10+2",
+        "isBoss": false,
+        "x": -3.8,
+        "z": -4.2,
+        "attackName": "Colossal Pincer",
+        "projectileFx": "none"
+      },
+      {
+        "id": "gen_boss_guard_r",
+        "name": "Elite Wolf",
+        "modelUrl": "/models/creatures/wolf.glb",
+        "baseHp": 26,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d8+3",
+        "isBoss": false,
+        "x": 3.8,
+        "z": -4.2,
+        "attackName": "Savage Bite",
+        "projectileFx": "none"
+      }
+    ],
+    "mimic_ambush": [
+      {
+        "id": "gen_mimic",
+        "name": "Ravenous Treasure Mimic",
+        "modelUrl": "/models/dungeon/chest_mimic.glb",
+        "baseHp": 40,
+        "ac": 13,
+        "attackBonus": 6,
+        "damageDice": "2d6+2",
+        "isBoss": true,
+        "x": 0,
+        "z": -4.6,
+        "attackName": "Snapping Maw",
+        "projectileFx": "fire"
+      }
+    ]
+  }
+}

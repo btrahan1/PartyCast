@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PartyCast" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>PartyCast — Hero Sheet</title>
+  <link rel="stylesheet" href="/src/play/play.css" />
+</head>
+<body>
+  <div id="phone-app">
+    <!-- JOIN SCREEN -->
+    <section id="view-join" class="view">
+      <div class="join-header">
+        <div class="join-logo">🎲 PartyCast</div>
+        <h1>Forge Your Hero</h1>
+        <p>Pick your name and class to spawn on the living room TV!</p>
+      </div>
+
+      <!-- Returning / Saved Heroes Picker -->
+      <div id="returning-heroes-wrap" class="returning-wrap hidden">
+        <label>⭐ RETURNING HEROES (TAP TO CLAIM)</label>
+        <div id="returning-heroes-list" class="returning-list"></div>
+        <div class="or-divider"><span>OR FORGE A NEW HERO</span></div>
+      </div>
+
+      <div class="field-group">
+        <label for="input-hero-name">YOUR HERO NAME</label>
+        <input id="input-hero-name" type="text" maxlength="18" placeholder="e.g. Uncle Bob, Sarah..." autocomplete="off" />
+      </div>
+
+      <div class="field-group">
+        <label>CHOOSE YOUR CLASS</label>
+        <div class="hero-preview-box">
+          <div id="hero-preview-canvas" class="hero-preview-canvas"></div>
+          <div class="hero-preview-meta">
+            <div class="preview-title-row">
+              <span id="preview-cls-name">🛡️ Iron Knight</span>
+              <span class="preview-spin-hint">👆 Drag to spin</span>
+            </div>
+            <div id="preview-cls-tagline" class="preview-tagline">Stalwart defender clad in gleaming plate</div>
+          </div>
+        </div>
+        <div id="class-grid" class="class-grid"></div>
+      </div>
+
+      <button id="btn-join-party" class="btn-big-gold">⚔️ Join the Party</button>
+    </section>
+
+    <!-- ACTIVE HERO SHEET -->
+    <section id="view-sheet" class="view hidden">
+      <!-- Top Hero Bar -->
+      <header class="hero-header">
+        <div class="hero-identity">
+          <span id="sheet-icon" class="hero-icon">🛡️</span>
+          <div>
+            <div id="sheet-name" class="hero-name">Hero</div>
+            <div id="sheet-class" class="hero-sub">Knight • AC 16</div>
+          </div>
+        </div>
+        <div class="hero-resources">
+          <span class="res-pill">🪙 <span id="sheet-gold">25</span></span>
+          <button id="btn-drink-potion" class="res-pill potion-btn">🧪 <span id="sheet-potions">2</span></button>
+          <button id="btn-leave-party" class="res-pill" title="Leave Adventure / Switch Hero" style="cursor:pointer; border-color:#f87171; color:#fca5a5;">🚪</button>
+        </div>
+      </header>
+
+      <!-- HP, Mana & XP Bars -->
+      <div class="vitals-row">
+        <div class="vital-box">
+          <div class="vital-label"><span>❤️ HP</span><span id="sheet-hp-text">38/38</span></div>
+          <div class="vital-track"><div id="sheet-hp-fill" class="vital-fill hp" style="width:100%"></div></div>
+        </div>
+        <div class="vital-box">
+          <div class="vital-label"><span>💧 MANA</span><span id="sheet-mana-text">12/12</span></div>
+          <div class="vital-track"><div id="sheet-mana-fill" class="vital-fill mana" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="xp-strip">
+        <div class="xp-row">
+          <span id="sheet-level-badge" class="lv-pill">⭐ Lv.1</span>
+          <span id="sheet-titles" class="titles-line"></span>
+          <span id="sheet-xp-text" class="xp-num">0 / 100 XP</span>
+        </div>
+        <div class="vital-track"><div id="sheet-xp-fill" class="vital-fill xp" style="width:0%"></div></div>
+      </div>
+
+      <!-- Secret DM Whisper -->
+      <div id="whisper-banner" class="whisper-banner hidden">
+        <div class="whisper-title">🤫 SECRET DM WHISPER (ONLY YOU SEE THIS)</div>
+        <div id="whisper-text"></div>
+      </div>
+
+      <!-- Dynamic Phase Body -->
+      <main id="sheet-body" class="sheet-body"></main>
+
+      <!-- Bottom Quick Custom D&D Action Bar -->
+      <form id="custom-action-form" class="custom-bar">
+        <input id="input-custom-action" type="text" maxlength="120" placeholder="Roleplay / Improvise anything..." />
+        <button type="submit" class="btn-improv">🎲 Act</button>
+      </form>
+    </section>
+  </div>
+
+  <script type="module" src="/src/play/play-main.ts"></script>
+</body>
+</html>

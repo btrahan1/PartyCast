@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PartyCast — Dungeon Master TV Stage</title>
+  <link rel="stylesheet" href="/src/tv/tv.css" />
+</head>
+
+<body>
+  <div id="tv-app">
+    <div id="stage-canvas"></div>
+    <div id="stage-overlays"></div>
+
+    <!-- Top TV HUD -->
+    <header id="tv-topbar">
+      <div class="tb-left">
+        <span class="brand-badge">🎲 PartyCast</span>
+        <div class="scene-titles">
+          <h1 id="tv-scene-title">Act I: The Hearthstone Inn</h1>
+          <p id="tv-scene-subtitle">Snow falls outside while ale flows within.</p>
+        </div>
+      </div>
+
+      <div id="tv-initiative-bar" class="initiative-bar" style="display:none;"></div>
+
+      <div class="tb-right">
+        <span id="tv-ai-badge" class="pill pill-ai">🤖 Connecting DM...</span>
+        <button id="btn-tv-bot-brain" class="tv-btn"
+          title="Switch Bot Companion Brain: Smart Tactical AI (instant) vs Qwen 27B AI (roleplay + strategy)">⚡ Bot:
+          Tactical</button>
+        <select id="tv-voice-select" class="tv-select" title="Dungeon Master Narrator Voice">
+          <option value="sage" selected>🎙️ Deep Sage</option>
+          <option value="baritone">🎬 Epic Baritone</option>
+          <option value="british">🏰 British Lore</option>
+          <option value="off">🔇 Voice Off</option>
+        </select>
+        <button id="btn-tv-test-voice" class="tv-btn" title="Audition DM Voice">🔊</button>
+        <button id="btn-tv-music" class="tv-btn" title="Toggle Dynamic Background Music & Ambience (M)">🎵 Music: ON</button>
+        <button id="btn-tv-reset-cam" class="tv-btn"
+          title="Reset DM Camera (R) — Left-Drag: Orbit, Right-Drag: Pan, Scroll: Zoom, Double-Click: Focus"
+          style="display:none;">🎥 Reset Cam</button>
+        <button id="btn-tv-cutscene" class="tv-btn tv-btn-purple" title="Play Opening Cutscene">🎬 Opening
+          Cutscene</button>
+        <button id="btn-tv-spectator" class="tv-btn" style="border-color:#38bdf8; color:#bae6fd;" title="Spectator / Movie Mode: Restart with 5 random AI bots and watch the whole adventure play automatically!">🍿 Movie Mode</button>
+        <select id="tv-promo-select" class="tv-select" title="Watch a 30-Second PartyCast Commercial Promo!" style="border-color:#fbbf24; color:#fde68a;">
+          <option value="" selected>📺 Promos ▾</option>
+          <option value="overview">🎬 #1: Need a DM? (30s)</option>
+          <option value="horde">👹 #2: The Horde Is Coming! (30s)</option>
+        </select>
+        <button id="btn-tv-party" class="tv-btn" title="View Full Party Character Sheets (P)">🛡️ Party Info</button>
+        <button id="btn-tv-save" class="tv-btn" title="Save Current Adventure Slot">💾 Save</button>
+        <button id="btn-tv-chronicle" class="tv-btn" title="Hall of Legends & Saved Hero Roster">📜 Legends</button>
+        <button id="btn-tv-qr" class="tv-btn" title="Show Join QR Code">📱 QR</button>
+        <button id="btn-tv-ambush" class="tv-btn" title="Trigger Encounter">⚔️ Ambush</button>
+        <button id="btn-tv-next" class="tv-btn" title="Advance to Next Act">⏭️ Next</button>
+        <button id="btn-tv-reset" class="tv-btn" title="Back to Adventure Selection (Auto-saves current progress!)">🗺️ Adventures</button>
+        <button id="btn-tv-fullscreen" class="tv-btn tv-btn-gold" title="Full Screen TV Mode">⛶</button>
+      </div>
+    </header>
+
+    <!-- Giant Dice Roll Callout -->
+    <div id="roll-callout" class="roll-callout hidden">
+      <div class="roll-die-hex" id="roll-die-num">20</div>
+      <div class="roll-info">
+        <div class="roll-headline" id="roll-headline">NATURAL 20! CRITICAL HIT!</div>
+        <div class="roll-detail" id="roll-detail">Sir Gareth strikes Skeleton Warrior for 18 damage</div>
+      </div>
+    </div>
+
+    <!-- Interactive TV Event Panel (Shop / Skill Check / Dilemma / Riddle) -->
+    <div id="tv-event-panel" class="tv-event-panel hidden"></div>
+
+    <!-- Lobby QR Join Overlay -->
+    <div id="lobby-overlay" class="lobby-overlay">
+      <div class="lobby-card">
+        <div class="lobby-qr-col">
+          <div class="qr-title">📱 JOIN ON YOUR PHONE</div>
+          <img id="lobby-qr-img" src="" alt="Scan to Join PartyCast" />
+          <div class="qr-url" id="lobby-join-url">http://192.168.0.104:3000/play</div>
+          <p class="qr-hint">No App Store download needed — opens right in Safari or Chrome!</p>
+          <div class="lobby-llm-box">
+            <div class="llm-box-label">🧠 AI DUNGEON MASTER</div>
+            <select id="lobby-llm-select" class="llm-select" title="Switch between Local Server models (:8081) and In-Browser WebGPU phone-sized models">
+              <optgroup label="⚡ Local Server (:8081)" id="llm-group-local">
+                <option value="local:qwen3.8-27b-q4">⚡ qwen3.8-27b-q4</option>
+                <option value="local:qwen3.5-9b-q4">⚡ qwen3.5-9b-q4</option>
+                <option value="local:qwen3-14b-turbo">⚡ qwen3-14b-turbo</option>
+              </optgroup>
+              <optgroup label="🌐 In-Browser WebGPU (Phone-Sized)">
+                <option value="webllm:gemma3-1b-it-q4f16_1-MLC">🌐 Gemma 3 1B (711 MB)</option>
+                <option value="webllm:Llama-3.2-1B-Instruct-q4f16_1-MLC">🌐 Llama 3.2 1B (879 MB)</option>
+                <option value="webllm:Qwen3-1.7B-q4f16_1-MLC">🌐 Qwen 3 1.7B (2.0 GB)</option>
+                <option value="webllm:Qwen3.5-2B-q4f16_1-MLC">🌐 Qwen 3.5 2B (2.2 GB)</option>
+                <option value="webllm:Llama-3.2-3B-Instruct-q4f16_1-MLC">🌐 Llama 3.2 3B (2.3 GB)</option>
+                <option value="webllm:Qwen3-4B-q4f16_1-MLC">🌐 Qwen 3 4B (3.4 GB)</option>
+              </optgroup>
+            </select>
+            <div id="lobby-llm-status" class="llm-status">⚡ Local Server Ready</div>
+            <div id="lobby-llm-progress-wrap" class="llm-progress-wrap hidden">
+              <div id="lobby-llm-progress-bar" class="llm-progress-bar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="lobby-party-col">
+          <div class="campaign-shelf-header">
+            <span>📦 SELECT CAMPAIGN CARTRIDGE</span>
+            <div class="shelf-tools">
+              <button id="btn-lobby-close-qr" class="shelf-tool-btn hidden" title="Return to Active Adventure">✖ Back to Game</button>
+              <button id="btn-open-forge" class="shelf-tool-btn forge-trigger" title="Ask Qwen 27B to invent a brand-new 3D Adventure on the fly!">✨ Create Adventure</button>
+              <input type="file" id="input-upload-cartridge" accept=".json" style="display:none;" />
+              <button id="btn-upload-cartridge" class="shelf-tool-btn"
+                title="Load a .json Campaign Cartridge from disk">+ Load .JSON</button>
+              <button id="btn-reload-cartridges" class="shelf-tool-btn" title="Rescan campaigns/ folder">↻</button>
+            </div>
+          </div>
+          <div class="campaign-shelf-wrap">
+            <button type="button" id="btn-shelf-left" class="shelf-arrow" title="Scroll Adventures Left">◀</button>
+            <div id="lobby-campaign-shelf" class="campaign-shelf"></div>
+            <button type="button" id="btn-shelf-right" class="shelf-arrow" title="Scroll Adventures Right">▶</button>
+          </div>
+
+          <div class="length-bar">
+            <span class="length-label">⏱️ ADVENTURE LENGTH</span>
+            <div class="length-pills">
+              <button type="button" class="length-pill" data-len="short">⚡ Short (3 Acts)</button>
+              <button type="button" class="length-pill active" data-len="medium">⚔️ Medium (4 Acts)</button>
+              <button type="button" class="length-pill" data-len="long">🏰 Long (5 Acts)</button>
+            </div>
+          </div>
+
+          <div class="lobby-badge" id="lobby-campaign-badge">🎄 CHRISTMAS ONE-SHOT</div>
+          <h2 id="lobby-campaign-title">The Stolen Star of Winterkeep</h2>
+          <p class="lobby-desc" id="lobby-campaign-desc">Gather your family on the couch, pick your heroes on your
+            phones, and let the AI Dungeon Master guide your quest!</p>
+
+          <div id="lobby-saves-wrap" class="lobby-saves-wrap hidden">
+            <div class="roster-header"><span>📂 RESUME SAVED ADVENTURE</span></div>
+            <div id="lobby-saves-list" class="lobby-saves-list"></div>
+          </div>
+
+          <div class="roster-header">
+            <span>ASSEMBLED PARTY</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="lobby-player-count">0 Heroes Joined</span>
+              <button id="btn-lobby-clear-party" class="shelf-tool-btn" title="Clear all heroes & reset adventure completely (saved heroes remain in Ledger!)">🧹 Clear Party / Fresh Reset</button>
+            </div>
+          </div>
+          <div id="lobby-roster" class="lobby-roster">
+            <div class="roster-empty">Waiting for heroes to scan the QR code...</div>
+          </div>
+
+          <div class="lobby-actions">
+            <button id="btn-lobby-cutscene" class="btn-cutscene-tv">🎬 Opening Cutscene</button>
+            <button id="btn-lobby-start" class="btn-start-adventure">⚔️ Start Adventure</button>
+            <button id="btn-lobby-spectator" class="btn-cutscene-tv" style="background:linear-gradient(135deg,#0284c7,#4f46e5); border-color:#7dd3fc;" title="Restart with 5 random AI bots and watch the full adventure play automatically like a movie!">🍿 Watch Movie (5 Bots)</button>
+            <select id="lobby-promo-select" class="btn-secondary-tv" title="Watch a 30-Second Promo Commercial">
+              <option value="" selected>📺 Promos ▾</option>
+              <option value="overview">🎬 #1: Need a DM?</option>
+              <option value="horde">👹 #2: The Horde!</option>
+            </select>
+            <button id="btn-lobby-fill" class="btn-secondary-tv">🤖 Add Test Bots</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Banner & Awards Ceremony -->
+    <div id="victory-overlay" class="lobby-overlay hidden">
+      <div class="victory-card">
+        <div class="victory-star">🏆</div>
+        <h2 id="victory-title">ADVENTURE COMPLETE!</h2>
+        <p id="victory-text">The realm is saved. Cheers, Heroes!</p>
+        <div id="victory-epilogue" class="victory-epilogue hidden"></div>
+        <div id="victory-awards" class="victory-awards"></div>
+        <button id="btn-victory-replay" class="btn-start-adventure">🎲 Return to Lobby (Keep Levels & Gear!)</button>
+      </div>
+    </div>
+
+    <!-- Adventure on the Fly — AI Campaign Forge Modal -->
+    <div id="forge-overlay" class="lobby-overlay hidden">
+      <div class="forge-card">
+        <div class="tv-event-head" style="margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:1.5rem; color:#fde68a;">✨ Adventure on the Fly — AI Campaign Forge</h2>
+            <p style="font-size:0.84rem; color:#94a3b8; margin-top:2px;">Pitch any wild idea — Qwen 27B builds a full playable 3D campaign with cutscenes, monsters, shops & riddles!</p>
+          </div>
+          <button id="btn-forge-close" class="shelf-tool-btn">✖ Close</button>
+        </div>
+
+        <label class="forge-label" for="forge-prompt-input">1. DESCRIBE YOUR ADVENTURE IDEA</label>
+        <textarea id="forge-prompt-input" class="forge-textarea" rows="3" maxlength="260" placeholder="e.g. A pirate dragon and giant crabs stole the golden keg from our cozy tavern!"></textarea>
+
+        <div class="forge-label" style="margin-top:10px;">🎲 OR TAP A WILD INSPIRATION</div>
+        <div class="forge-chips">
+          <button type="button" class="forge-chip" data-idea="A pirate dragon and giant crabs raided Smuggler's Harbor and hoarded the treasure in a mountain of gold!">⚓ Pirate Harbor & Dragon Vault</button>
+          <button type="button" class="forge-chip" data-idea="A whimsical Candy Kingdom where mischievous goblins and a giant frog stole the royal lollipop crown!">🍭 Candy Wonderland</button>
+          <button type="button" class="forge-chip" data-idea="A wizard's grand library was ransacked by ghosts who fled down into the deep crystal gold mine!">📚 Wizard Library & Gold Mine</button>
+          <button type="button" class="forge-chip" data-idea="A haunted autumn pumpkin farm where a giant scarecrow demon and skeletons stalk the hedge labyrinth!">🎃 Haunted Pumpkin Labyrinth</button>
+          <button type="button" class="forge-chip" data-idea="A mercenary tent camp under siege by velociraptors and a ferocious mountain giant!">⛺ Mercenary Camp vs Raptors</button>
+          <button type="button" class="forge-chip" data-idea="A hilarious haunted tavern where rogue alpacas and frost yetis hijacked the wine cellar!">🦙 The Alpaca Conspiracy</button>
+        </div>
+
+        <div class="forge-label" style="margin-top:12px;">2. CHOOSE THE VIBE</div>
+        <div class="length-pills" style="margin-bottom:16px;">
+          <button type="button" class="forge-vibe-pill active" data-vibe="heroic">⚔️ Heroic Fantasy</button>
+          <button type="button" class="forge-vibe-pill" data-vibe="funny">😂 Funny & Chaotic</button>
+          <button type="button" class="forge-vibe-pill" data-vibe="spooky">👻 Spooky Crypt</button>
+          <button type="button" class="forge-vibe-pill" data-vibe="holiday">🎄 Holiday Cheer</button>
+        </div>
+
+        <div id="forge-status" class="forge-status hidden">✨ Qwen 27B is forging your 3D world, monsters, cutscenes, and riddles... (~8 seconds)</div>
+
+        <div class="lobby-actions">
+          <button id="btn-forge-submit" class="btn-start-adventure">✨ Forge 3D Adventure!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Party Info — Full D&D Character Sheets Overlay -->
+    <div id="party-overlay" class="lobby-overlay hidden">
+      <div class="party-modal-card">
+        <div class="tv-event-head" style="margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:1.55rem; color:#fde68a;">🛡️ Party Character Sheets</h2>
+            <p id="party-modal-sub" style="font-size:0.82rem; color:#94a3b8; margin-top:2px;">Live stats, ability
+              scores, upgrades, spells, and deeds for every hero</p>
+          </div>
+          <button id="btn-party-close" class="tv-btn tv-btn-gold">✖ Close (P)</button>
+        </div>
+        <div id="party-sheets-grid" class="party-sheets-grid"></div>
+      </div>
+    </div>
+
+    <!-- Hall of Legends Chronicle & Persistent Hero Roster -->
+    <div id="chronicle-overlay" class="lobby-overlay hidden">
+      <div class="chronicle-card">
+        <div class="tv-event-head" style="margin-bottom:14px;">
+          <h2 style="font-size:1.5rem; color:#fde68a;">📜 Hall of Legends & Tavern Ledger</h2>
+          <button id="btn-chronicle-close" class="tv-btn tv-btn-gold">✖ Close</button>
+        </div>
+        <div class="chronicle-grid">
+          <div>
+            <div class="roster-header"><span>🧙‍♂️ PERSISTENT HERO ROSTER</span></div>
+            <div id="chronicle-heroes" class="chronicle-list"></div>
+          </div>
+          <div>
+            <div class="roster-header"><span>🏆 COMPLETED ADVENTURES</span></div>
+            <div id="chronicle-entries" class="chronicle-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cinematic Widescreen Letterbox Overlay -->
+    <div id="cinema-top-bar" class="cinema-bar top">
+      <div id="cinema-title-card" class="cinema-title-card">
+        <span class="cinema-sub" id="cinema-sub-text">PARTYCAST PRESENTS</span>
+        <span class="cinema-main" id="cinema-title-text">THE STOLEN STAR OF WINTERKEEP</span>
+      </div>
+      <button id="btn-skip-cutscene" class="btn-skip-cutscene">⏭️ Skip Cutscene</button>
+    </div>
+    <div id="cinema-bottom-bar" class="cinema-bar bottom"></div>
+
+    <!-- Bottom Dungeon Master Narration Ticker -->
+    <footer id="dm-footer">
+      <div class="dm-avatar">🧙‍♂️</div>
+      <div class="dm-text-wrap">
+        <div class="dm-speaker-row">
+          <span id="dm-speaker" class="dm-speaker">DUNGEON MASTER</span>
+          <span id="dm-thinking" class="dm-thinking hidden">✨ Crafting the story...</span>
+        </div>
+        <div id="dm-narration" class="dm-narration">
+          Welcome to PartyCast! Scan the QR code on your phone to forge your hero and gather by the fire.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/src/tv/tv-main.ts"></script>
+</body>
+
+</html>

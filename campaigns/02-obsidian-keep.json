@@ -1,0 +1,407 @@
+{
+  "id": "obsidian-keep",
+  "title": "Curse of the Obsidian Keep",
+  "badge": "🔥 HIGH-FANTASY DELVE",
+  "tagline": "Break the siege of the Cinder Legion and slay Archlich Vaelor!",
+  "description": "Embers rain over Oakhaven Crossroad as the Cinder Legion marches from the shattered Obsidian Keep. Rally at the outpost, breach the Watchtower, and confront Archlich Vaelor in his blazing throne room!",
+  "recommendedVoice": "british",
+  "lobbyIntro": "Glowing ash drifts over Oakhaven Outpost. Scan the QR code on your phone to answer the call to arms!",
+  "victoryText": "GLORY TO THE CHAMPIONS! Archlich Vaelor crumbles to cinders, and the Obsidian Keep falls silent at last. Songs of your triumph will echo for a hundred years!",
+  "cutscene": {
+    "titleCard": "CURSE OF THE OBSIDIAN KEEP",
+    "beat1Narration": "Across the ember-strewn skies of Oakhaven, the ancient Obsidian Keep has awakened. Its iron gates groan open after three centuries of silence.",
+    "cameo": {
+      "name": "Archlich Vaelor",
+      "speakerVoice": "villain",
+      "modelUrl": "/models/chars/enemies/skeleton_mage.glb",
+      "weaponUrl": "/models/weapons/skeleton_staff.glb",
+      "x": -6.8,
+      "z": 2.2,
+      "facing": 2.2,
+      "height": 3.1,
+      "color": "#f97316",
+      "projectileFx": "fire",
+      "targetX": 0,
+      "targetZ": -1.0,
+      "speech": "Bow before the Cinder Throne! Your petty outpost shall burn before the midnight bell tolls!"
+    },
+    "beat3NarrationTemplate": "Ash falls like rain upon the stones, yet hope refuses to yield. Tonight, {partyList} stand between Oakhaven and ruin. Steel your hearts and march into the fire!"
+  },
+  "scenes": [
+    {
+      "id": "outpost",
+      "title": "Act I: Oakhaven Crossroad",
+      "subtitle": "Embers drift across the border fort as scouts sound the alarm.",
+      "biome": "tavern",
+      "weather": "embers",
+      "groundColor": "#44403c",
+      "fogColor": "#271718",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "props": [
+        { "id": "o_bell", "modelUrl": "/models/props/bell_tower.glb", "x": 0, "z": -10.5, "scale": 1.6 },
+        { "id": "o_smith", "modelUrl": "/models/props/blacksmith.glb", "x": -10.5, "z": -7.5, "rotation": 0.4, "scale": 1.5 },
+        { "id": "o_house", "modelUrl": "/models/props/house_2.glb", "x": 10.5, "z": -7.5, "rotation": -0.4, "scale": 1.5 },
+        { "id": "o_fire", "modelUrl": "/models/props/bonfire.glb", "x": 0, "z": -1.0, "scale": 5.0, "hasFireLight": true },
+        { "id": "o_anvil", "modelUrl": "/models/props/anvil.glb", "x": -6.5, "z": -3.2, "scale": 2.2 },
+        { "id": "o_crate", "modelUrl": "/models/props/crate_wooden.glb", "x": 6.8, "z": -2.5, "scale": 1.5 },
+        { "id": "o_gate", "modelUrl": "/models/dungeon/arch_gate.glb", "x": 9.8, "z": 3.5, "rotation": -1.57, "scale": 1.6 },
+        { "id": "o_ban1", "modelUrl": "/models/dungeon/banner_patterna_yellow.glb", "x": -3.8, "z": -6.5, "scale": 1.5 },
+        { "id": "o_ban2", "modelUrl": "/models/dungeon/banner_patterna_yellow.glb", "x": 3.8, "z": -6.5, "scale": 1.5 },
+        { "id": "o_oak1", "modelUrl": "/models/foliage/oak_1.glb", "x": -12.5, "z": 1.5, "scale": 1.8 },
+        { "id": "o_oak2", "modelUrl": "/models/foliage/oak_2.glb", "x": 12.5, "z": -1.5, "scale": 1.9 },
+        { "id": "o_dead1", "modelUrl": "/models/foliage/dead_2.glb", "x": -11, "z": 7.5, "scale": 1.7 },
+        { "id": "o_rock1", "modelUrl": "/models/foliage/rock_3.glb", "x": 10.5, "z": 7.0, "scale": 1.5 }
+      ],
+      "pois": [
+        {
+          "id": "poi_blacksmith",
+          "label": "Speak with Forge-Master Torin",
+          "icon": "⚒️",
+          "description": "The burly blacksmith hammers glowing steel beside his anvil.",
+          "x": -6.0,
+          "z": -3.2,
+          "kind": "npc",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Forge-Master Torin",
+          "npcModelUrl": "/models/chars/players/barbarian.glb",
+          "npcWeaponUrl": "/models/weapons/axe_1handed.glb",
+          "npcLine": "The Cinder Legion took the Watchtower by storm! Breach their barricade, and you'll find a passage straight to Vaelor's throne!",
+          "secretWhisper": "Torin whispers to you alone: \"Aim for the Skeleton Golem's knees—and check the war chest by the ruined wall for extra elixirs!\""
+        },
+        {
+          "id": "poi_armory_crate",
+          "label": "Raid the Emergency Armory",
+          "icon": "🛡️",
+          "description": "Reinforced supplies stashed for the garrison's last stand.",
+          "x": 6.5,
+          "z": -2.5,
+          "kind": "chest",
+          "resolved": false,
+          "votes": [],
+          "lootGold": 50,
+          "lootPotions": 1
+        },
+        {
+          "id": "poi_torin_shop",
+          "label": "Torin's War Forge Shop",
+          "icon": "🛒",
+          "description": "Spend Gold on Runed Weapon Oil (+3 DMG), Mithril Charms (+2 AC), and Potions!",
+          "x": -7.5,
+          "z": 1.2,
+          "kind": "shop",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Quartermaster Bram",
+          "npcModelUrl": "/models/chars/players/knight.glb",
+          "npcWeaponUrl": "/models/weapons/sword_1handed.glb",
+          "shopTitle": "Oakhaven War Forge & Supply",
+          "shopGreeting": "Steel and sparks for the siege! Spend your coin on permanent weapon oils, armor charms, and elixirs!"
+        },
+        {
+          "id": "poi_march_tower",
+          "label": "Assault the Ruined Watchtower",
+          "icon": "🔥",
+          "description": "Cross the burning bridge toward the Obsidian Keep's outer defense.",
+          "x": 8.5,
+          "z": 4.0,
+          "kind": "portal",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    },
+    {
+      "id": "watchtower",
+      "title": "Act II: The Ruined Watchtower",
+      "subtitle": "Shattered columns frame a blazing ambush by the Cinder Vanguard.",
+      "biome": "courtyard",
+      "weather": "embers",
+      "groundColor": "#3f3835",
+      "fogColor": "#1f1215",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "ember_road",
+        "titleCard": "MARCHING ACROSS THE EMBER CAUSEWAY",
+        "narration": "Glowing cinders drift across the ruined stone causeway as the heroes march under crimson banners toward the besieged Watchtower."
+      },
+      "props": [
+        { "id": "w_col1", "modelUrl": "/models/props/column_broken.glb", "x": -7, "z": -6, "scale": 1.6 },
+        { "id": "w_col2", "modelUrl": "/models/props/column.glb", "x": 7, "z": -6, "scale": 1.6 },
+        { "id": "w_col3", "modelUrl": "/models/props/column.glb", "x": -7, "z": 5, "scale": 1.5 },
+        { "id": "w_col4", "modelUrl": "/models/props/column_broken.glb", "x": 7, "z": 5, "scale": 1.5 },
+        { "id": "w_fire1", "modelUrl": "/models/props/bonfire.glb", "x": -4.5, "z": -1.5, "scale": 3.8, "hasFireLight": true },
+        { "id": "w_fire2", "modelUrl": "/models/props/bonfire.glb", "x": 4.5, "z": -1.5, "scale": 3.8, "hasFireLight": true },
+        { "id": "w_gate", "modelUrl": "/models/dungeon/arch_gate.glb", "x": 0, "z": -9.5, "scale": 1.75 },
+        { "id": "w_ban1", "modelUrl": "/models/dungeon/banner_red.glb", "x": -3.2, "z": -9, "scale": 1.6 },
+        { "id": "w_ban2", "modelUrl": "/models/dungeon/banner_red.glb", "x": 3.2, "z": -9, "scale": 1.6 },
+        { "id": "w_dead1", "modelUrl": "/models/foliage/twisted_1.glb", "x": -11, "z": -4, "scale": 2.0 },
+        { "id": "w_dead2", "modelUrl": "/models/foliage/twisted_2.glb", "x": 11, "z": -4, "scale": 2.0 },
+        { "id": "w_statue", "modelUrl": "/models/props/statue_head.glb", "x": 6.4, "z": 1.8, "rotation": -0.7, "scale": 1.8 },
+        { "id": "w_chest_prop", "modelUrl": "/models/dungeon/chest_large_gold.glb", "x": -6.2, "z": -2.0, "rotation": 0.6, "scale": 1.4 }
+      ],
+      "pois": [
+        {
+          "id": "poi_vanguard",
+          "label": "Smash the Cinder Vanguard!",
+          "icon": "⚔️",
+          "description": "Armored skeleton marauders block the keep's inner bridge!",
+          "x": 0,
+          "z": -3.0,
+          "kind": "combat",
+          "encounterId": "watchtower_vanguard",
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_warchest",
+          "label": "Force the Ironbound Warchest",
+          "icon": "🎲",
+          "description": "Heavy iron straps seal a pulsing coffer—pry it open! (STR Check!)",
+          "x": -6.2,
+          "z": -2.0,
+          "kind": "skill_check",
+          "skillStat": "STR",
+          "skillDc": 13,
+          "skillPrompt": "Wrench the scorched iron lid off before its trap mechanism snaps!",
+          "skillSuccessText": "With a mighty heave, the warchest yields gleaming gold and enchanted whetstones!",
+          "skillFailText": "ROAR! The chest's lid erupts into fiery fangs—IT'S AN OBSIDIAN MIMIC!",
+          "skillFailEncounterId": "mimic_ambush",
+          "lootGold": 65,
+          "lootPotions": 1,
+          "skillBonusDamage": 1,
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_obsidian_oracle",
+          "label": "Consult the Obsidian Sentinel Statue",
+          "icon": "🗿",
+          "description": "A massive stone head glows with embers and offers an ancient riddle.",
+          "x": 6.4,
+          "z": 1.8,
+          "kind": "riddle",
+          "riddleSpeaker": "Obsidian Stone Sentinel",
+          "riddleQuestion": "I devour wood and fortress alike, I dance without legs, yet a single splash of water silences me forever. What am I?",
+          "riddleHint": "Look at the roaring braziers burning right beside you!",
+          "riddleAnswers": ["fire", "flame", "flames", "blaze", "inferno"],
+          "riddleRewardGold": 65,
+          "riddleRewardPotions": 1,
+          "riddleBonusDamage": 2,
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_cinder_brazier",
+          "label": "The Cracked Cinder Brazier",
+          "icon": "⚖️",
+          "description": "Wild arcane fire swirls inside an ancient altar—quench it or absorb its fury?",
+          "x": -4.5,
+          "z": 2.4,
+          "kind": "dilemma",
+          "dilemmaTitle": "The Cracked Cinder Brazier",
+          "dilemmaPrompt": "Unstable magic crackles from the brazier. How does the party harness it?",
+          "dilemmaOptions": [
+            {
+              "id": "brazier_quench",
+              "label": "Quench & Purify the Flame",
+              "icon": "🛡️",
+              "description": "Calm the wild fire to restore Full Mana and grant +2 Permanent AC to every hero!",
+              "outcomeText": "A cool silver mist rises from the brazier, restoring Full Mana and hardening every hero's armor (+2 AC)!",
+              "manaRestore": true,
+              "bonusAcDelta": 2
+            },
+            {
+              "id": "brazier_absorb",
+              "label": "Absorb the Cinder Fury",
+              "icon": "🔥",
+              "description": "Embrace the scorching heat for +3 Permanent Bonus DMG (-6 HP burn)!",
+              "outcomeText": "Blazing runes sear onto your weapons—every hero gains +3 Permanent Damage despite a -6 HP scorch!",
+              "bonusDamageDelta": 3,
+              "hpDelta": -6
+            }
+          ],
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_throne_gate",
+          "label": "Breach the Cinder Throne",
+          "icon": "🚪",
+          "description": "Kick open the obsidian doors to face Archlich Vaelor.",
+          "x": 0,
+          "z": -8.2,
+          "kind": "portal",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    },
+    {
+      "id": "throne",
+      "title": "Act III: The Cinder Sanctum",
+      "subtitle": "Twin infernos illuminate Archlich Vaelor's cursed obsidian altar.",
+      "biome": "crypt",
+      "weather": "embers",
+      "groundColor": "#272025",
+      "fogColor": "#160a10",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "stairs",
+        "titleCard": "DESCENT TO THE CINDER SANCTUM",
+        "narration": "Heat radiates up the obsidian stairwell as the party descends into the roaring depths of Archlich Vaelor's Cinder Sanctum."
+      },
+      "props": [
+        { "id": "t_arch", "modelUrl": "/models/dungeon/arch.glb", "x": 0, "z": -9.5, "scale": 1.8 },
+        { "id": "t_col1", "modelUrl": "/models/props/column.glb", "x": -6.2, "z": -7, "scale": 1.6 },
+        { "id": "t_col2", "modelUrl": "/models/props/column.glb", "x": 6.2, "z": -7, "scale": 1.6 },
+        { "id": "t_col3", "modelUrl": "/models/props/column.glb", "x": -6.2, "z": 2.5, "scale": 1.6 },
+        { "id": "t_col4", "modelUrl": "/models/props/column.glb", "x": 6.2, "z": 2.5, "scale": 1.6 },
+        { "id": "t_fire1", "modelUrl": "/models/props/bonfire.glb", "x": -4.2, "z": -5.5, "scale": 4.0, "hasFireLight": true },
+        { "id": "t_fire2", "modelUrl": "/models/props/bonfire.glb", "x": 4.2, "z": -5.5, "scale": 4.0, "hasFireLight": true },
+        { "id": "t_ban1", "modelUrl": "/models/dungeon/banner_patternb_yellow.glb", "x": -3.2, "z": -9, "scale": 1.6 },
+        { "id": "t_ban2", "modelUrl": "/models/dungeon/banner_patternb_yellow.glb", "x": 3.2, "z": -9, "scale": 1.6 }
+      ],
+      "pois": [
+        {
+          "id": "poi_vaelor_boss",
+          "label": "Confront Archlich Vaelor!",
+          "icon": "🔥",
+          "description": "The Cinder Lord rises from his throne in a vortex of flame!",
+          "x": 0,
+          "z": -5.5,
+          "kind": "combat",
+          "encounterId": "boss_vaelor",
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_shatter_crown",
+          "label": "Shatter the Cinder Crown",
+          "icon": "👑",
+          "description": "Destroy Vaelor's cursed crown to lift the darkness forever!",
+          "x": 0,
+          "z": -8.2,
+          "kind": "victory",
+          "requiresPoiId": "poi_vaelor_boss",
+          "lockedWarningSpeaker": "Archlich Vaelor",
+          "lockedWarningLine": "Insolent insects! You shall turn to ash before you ever lay a finger upon my crown!",
+          "encounterId": "boss_vaelor",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    }
+  ],
+  "encounters": {
+    "watchtower_vanguard": [
+      {
+        "id": "v_golem",
+        "name": "Cinder Bone Golem",
+        "modelUrl": "/models/chars/enemies/skeleton_golem.glb",
+        "baseHp": 32,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d10+2",
+        "isBoss": false,
+        "x": 0,
+        "z": -4.8,
+        "attackName": "Obsidian Smash",
+        "projectileFx": "none"
+      },
+      {
+        "id": "v_war1",
+        "name": "Ashen Knight",
+        "modelUrl": "/models/chars/enemies/skeleton_warrior.glb",
+        "weaponUrl": "/models/weapons/sword_2handed.glb",
+        "baseHp": 24,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d8+3",
+        "isBoss": false,
+        "x": -3.5,
+        "z": -4.2,
+        "attackName": "Cinder Greatsword",
+        "projectileFx": "none"
+      },
+      {
+        "id": "v_rog1",
+        "name": "Ember Assassin",
+        "modelUrl": "/models/chars/enemies/skeleton_rogue.glb",
+        "weaponUrl": "/models/weapons/dagger.glb",
+        "baseHp": 20,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": 3.5,
+        "z": -4.2,
+        "attackName": "Scorching Backstab",
+        "projectileFx": "none"
+      }
+    ],
+    "boss_vaelor": [
+      {
+        "id": "boss_vaelor_main",
+        "name": "Archlich Vaelor",
+        "modelUrl": "/models/chars/enemies/necromancer.glb",
+        "weaponUrl": "/models/weapons/staff.glb",
+        "baseHp": 56,
+        "ac": 14,
+        "attackBonus": 6,
+        "damageDice": "2d6+4",
+        "isBoss": true,
+        "x": 0,
+        "z": -5.5,
+        "attackName": "Hellfire Lance",
+        "projectileFx": "fire"
+      },
+      {
+        "id": "vaelor_guard_1",
+        "name": "Royal Bone Guard",
+        "modelUrl": "/models/chars/enemies/skeleton_warrior.glb",
+        "weaponUrl": "/models/weapons/axe_2handed.glb",
+        "baseHp": 30,
+        "ac": 14,
+        "attackBonus": 5,
+        "damageDice": "1d10+3",
+        "isBoss": false,
+        "x": -3.8,
+        "z": -4.2,
+        "attackName": "Executioner Chop",
+        "projectileFx": "none"
+      },
+      {
+        "id": "vaelor_pyro",
+        "name": "Cinder Pyromancer",
+        "modelUrl": "/models/chars/enemies/skeleton_mage.glb",
+        "weaponUrl": "/models/weapons/skeleton_staff.glb",
+        "baseHp": 24,
+        "ac": 12,
+        "attackBonus": 6,
+        "damageDice": "1d10+3",
+        "isBoss": false,
+        "x": 3.8,
+        "z": -4.2,
+        "attackName": "Fire Orb",
+        "projectileFx": "fire"
+      }
+    ],
+    "mimic_ambush": [
+      {
+        "id": "enemy_cinder_mimic",
+        "name": "Cinderfang Mimic",
+        "modelUrl": "/models/dungeon/chest_mimic.glb",
+        "baseHp": 42,
+        "ac": 13,
+        "attackBonus": 6,
+        "damageDice": "2d6+3",
+        "isBoss": true,
+        "x": 0,
+        "z": -4.6,
+        "attackName": "Blazing Chomp",
+        "projectileFx": "fire"
+      }
+    ]
+  }
+}

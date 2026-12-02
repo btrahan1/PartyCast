@@ -1,0 +1,413 @@
+{
+  "id": "goblin-invasion",
+  "title": "Goblin Invasion",
+  "badge": "🌲 WILDERNESS RAID",
+  "tagline": "Drive the cackling Goblin Horde back out of the Emerald Woods!",
+  "description": "A mischievous horde of goblins, timber wolves, and war boars has overrun the Emerald Glade! Track the raiders deep into the firefly-lit wilderness and topple Warlord Krag's totem!",
+  "recommendedVoice": "sage",
+  "lobbyIntro": "Fireflies drift among the ancient oaks of the Emerald Glade. Scan the QR code on your phone to defend the wilderness!",
+  "victoryText": "THE WOODS ARE FREE! Warlord Krag's totem crashes to the moss as the last goblins flee squealing into the brush. The Emerald Glade celebrates its legendary defenders!",
+  "cutscene": {
+    "titleCard": "GOBLIN INVASION",
+    "beat1Narration": "Deep inside the sunlit Emerald Glade, travelers once camped in peace beneath towering oaks. Tonight, mischievous laughter echoes through the ferns.",
+    "cameo": {
+      "name": "Warchief Snarltooth",
+      "speakerVoice": "villain",
+      "modelUrl": "/models/creatures/goblin.glb",
+      "x": 6.8,
+      "z": 1.8,
+      "facing": -2.1,
+      "height": 2.35,
+      "color": "#22c55e",
+      "projectileFx": "fire",
+      "targetX": 0,
+      "targetZ": -1.0,
+      "speech": "Shiny coins and tasty pies! The whole forest belongs to the Goblin Horde now, long-legs!"
+    },
+    "beat3NarrationTemplate": "The merchant caravan lies plundered and the goblin drums grow louder by the minute! Now {partyList} must hunt the raiders through the wilds and reclaim the Emerald Glade!"
+  },
+  "scenes": [
+    {
+      "id": "emerald_glade",
+      "title": "Act I: Emerald Glade Camp",
+      "subtitle": "Fireflies dance around a raided woodland camp beside towering oaks.",
+      "biome": "forest",
+      "weather": "fireflies",
+      "groundColor": "#355e3b",
+      "fogColor": "#162e24",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "props": [
+        { "id": "g_fire", "modelUrl": "/models/props/bonfire.glb", "x": 0, "z": -1.0, "scale": 4.8, "hasFireLight": true },
+        { "id": "g_cart", "modelUrl": "/models/props/cart.glb", "x": -7.8, "z": -5.2, "rotation": 0.65, "scale": 1.6 },
+        { "id": "g_goods", "modelUrl": "/models/quest/lost_caravan_goods.glb", "x": 6.2, "z": -2.4, "scale": 1.8 },
+        { "id": "g_logs", "modelUrl": "/models/resources/wood_log_stack.glb", "x": -4.2, "z": -7.2, "rotation": 0.3, "scale": 1.6 },
+        { "id": "g_apples", "modelUrl": "/models/resources/food_crate_large_apples.glb", "x": -7.8, "z": -1.5, "scale": 1.6 },
+        { "id": "g_oak1", "modelUrl": "/models/foliage/oak_1.glb", "x": -11.5, "z": -8.5, "scale": 2.3 },
+        { "id": "g_oak2", "modelUrl": "/models/foliage/oak_2.glb", "x": 0, "z": -12.5, "scale": 2.6 },
+        { "id": "g_oak3", "modelUrl": "/models/foliage/oak_3.glb", "x": 11.5, "z": -8.0, "scale": 2.3 },
+        { "id": "g_pine1", "modelUrl": "/models/foliage/pine_2.glb", "x": -13.0, "z": 1.5, "scale": 2.1 },
+        { "id": "g_pine2", "modelUrl": "/models/foliage/pine_4.glb", "x": 13.0, "z": 1.0, "scale": 2.2 },
+        { "id": "g_oak4", "modelUrl": "/models/foliage/oak_4.glb", "x": -11.5, "z": 8.0, "scale": 1.9 },
+        { "id": "g_oak5", "modelUrl": "/models/foliage/oak_5.glb", "x": 12.0, "z": 7.5, "scale": 1.9 },
+        { "id": "g_bush1", "modelUrl": "/models/foliage/bush_flowers.glb", "x": -4.5, "z": -1.5, "scale": 1.8 },
+        { "id": "g_bush2", "modelUrl": "/models/foliage/bush_flowers.glb", "x": 4.8, "z": -5.8, "scale": 1.8 },
+        { "id": "g_fern1", "modelUrl": "/models/foliage/fern.glb", "x": 3.5, "z": 2.2, "scale": 2.0 },
+        { "id": "g_fern2", "modelUrl": "/models/foliage/fern.glb", "x": -8.2, "z": 3.8, "scale": 2.0 },
+        { "id": "g_mush1", "modelUrl": "/models/foliage/mushroom.glb", "x": 7.5, "z": 2.8, "scale": 2.2 },
+        { "id": "g_rock1", "modelUrl": "/models/foliage/rock_1.glb", "x": -9.2, "z": -5.2, "scale": 1.6 },
+        { "id": "g_rock2", "modelUrl": "/models/foliage/rock_2.glb", "x": 9.0, "z": -4.5, "scale": 1.7 },
+        { "id": "g_ban", "modelUrl": "/models/dungeon/banner_green.glb", "x": 8.8, "z": 3.8, "scale": 1.3 }
+      ],
+      "pois": [
+        {
+          "id": "poi_scout_rowan",
+          "label": "Talk to Ranger Rowan",
+          "icon": "🏕️",
+          "description": "The camp scout points toward muddy goblin tracks leading deeper into the forest.",
+          "x": -5.5,
+          "z": -3.2,
+          "kind": "npc",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Scout Rowan",
+          "npcModelUrl": "/models/chars/players/ranger.glb",
+          "npcWeaponUrl": "/models/weapons/crossbow_1handed.glb",
+          "npcLine": "Dozens of goblins and trained timber wolves poured out of the Whispering Woods! Follow their tracks east before they haul our supplies to Warlord Krag!",
+          "secretWhisper": "Rowan leans in quietly: \"Watch out for the sneaky goblin gem chest hidden behind the giant oak in the next glade—it's stuffed with gold!\""
+        },
+        {
+          "id": "poi_caravan_loot",
+          "label": "Salvage Caravan Supplies",
+          "icon": "🧺",
+          "description": "Unopened satchels and apple crates scattered near the mossy boulders.",
+          "x": 6.2,
+          "z": -2.4,
+          "kind": "chest",
+          "resolved": false,
+          "votes": [],
+          "lootGold": 40,
+          "lootPotions": 1
+        },
+        {
+          "id": "poi_forest_peddler",
+          "label": "Caravan Merchant's Wagon",
+          "icon": "🛒",
+          "description": "Spend Gold on Potions, Runed Oils (+3 DMG), and Mithril Charms before entering the woods!",
+          "x": -7.2,
+          "z": 1.0,
+          "kind": "shop",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Merchant Milo",
+          "npcModelUrl": "/models/chars/players/rogue_hooded.glb",
+          "npcWeaponUrl": "/models/tools/torch.glb",
+          "shopTitle": "Milo's Emerald Caravan Gear",
+          "shopGreeting": "Those goblins missed my secret lockbox! Gear up with Runed Weapon Oil, Mithril Charms, and Potions!"
+        },
+        {
+          "id": "poi_track_woods",
+          "label": "Follow Tracks into Deep Woods",
+          "icon": "🌲",
+          "description": "Follow the muddy footprints and goblin giggles deeper into the wilderness.",
+          "x": 8.5,
+          "z": 4.0,
+          "kind": "portal",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    },
+    {
+      "id": "whispering_woods",
+      "title": "Act II: Whispering Woods Ambush",
+      "subtitle": "Rustling ferns and glowing yellow eyes surround a mossy clearing.",
+      "biome": "forest",
+      "weather": "fireflies",
+      "groundColor": "#2d4f32",
+      "fogColor": "#12241c",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "forest",
+        "titleCard": "TRACKING THROUGH THE WHISPERING WOODS",
+        "narration": "Fireflies weave between towering oaks as the heroes follow muddy goblin tracks and distant wolf howls deeper into the Whispering Woods."
+      },
+      "props": [
+        { "id": "w_fire", "modelUrl": "/models/props/bonfire.glb", "x": 0, "z": -1.2, "scale": 4.2, "hasFireLight": true },
+        { "id": "w_chest", "modelUrl": "/models/resources/gems_chest.glb", "x": 6.4, "z": -2.6, "scale": 2.2 },
+        { "id": "w_totem1", "modelUrl": "/models/quest/ogre_war_totem.glb", "x": 0, "z": -9.0, "scale": 2.4 },
+        { "id": "w_oak1", "modelUrl": "/models/foliage/oak_2.glb", "x": -9.5, "z": -7.5, "scale": 2.5 },
+        { "id": "w_oak2", "modelUrl": "/models/foliage/oak_4.glb", "x": 9.5, "z": -7.5, "scale": 2.5 },
+        { "id": "w_pine1", "modelUrl": "/models/foliage/pine_1.glb", "x": -12.0, "z": 0.5, "scale": 2.4 },
+        { "id": "w_pine2", "modelUrl": "/models/foliage/pine_5.glb", "x": 12.0, "z": 0.5, "scale": 2.4 },
+        { "id": "w_rock1", "modelUrl": "/models/foliage/rock_3.glb", "x": -6.5, "z": -3.2, "scale": 2.0 },
+        { "id": "w_rock2", "modelUrl": "/models/foliage/rock_1.glb", "x": 7.5, "z": 3.0, "scale": 1.8 },
+        { "id": "w_mush1", "modelUrl": "/models/props/mushroom_red.glb", "x": -4.5, "z": 2.0, "scale": 2.2 },
+        { "id": "w_mush2", "modelUrl": "/models/props/mushroom_tan.glb", "x": 4.2, "z": -6.2, "scale": 2.2 },
+        { "id": "w_fern1", "modelUrl": "/models/foliage/fern.glb", "x": -3.0, "z": -5.5, "scale": 2.2 },
+        { "id": "w_bush1", "modelUrl": "/models/foliage/bush.glb", "x": -8.0, "z": 5.0, "scale": 2.0 },
+        { "id": "w_statue", "modelUrl": "/models/props/statue_head.glb", "x": -5.5, "z": 1.6, "rotation": 0.75, "scale": 1.75 }
+      ],
+      "pois": [
+        {
+          "id": "poi_goblin_pack",
+          "label": "Spring the Goblin & Wolf Ambush!",
+          "icon": "🐺",
+          "description": "Cackling goblins and snarling wolves leap from behind the mossy rocks!",
+          "x": -1.5,
+          "z": -3.5,
+          "kind": "combat",
+          "encounterId": "forest_ambush",
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_gem_chest",
+          "label": "Disarm the Goblin Gem Chest",
+          "icon": "🎲",
+          "description": "A shimmering treasure chest wired with a suspicious trip-cord! (DEX Check!)",
+          "x": 6.4,
+          "z": -2.6,
+          "kind": "skill_check",
+          "skillStat": "DEX",
+          "skillDc": 12,
+          "skillPrompt": "Snip the goblin tripwire and lift the lid without waking the trap!",
+          "skillSuccessText": "Clean snip! The party pockets sparkling gems, a potion, and sharpened goblin daggers!",
+          "skillFailText": "CHOMP! That's no ordinary goblin chest—IT'S A HUNGRY FOREST MIMIC!",
+          "skillFailEncounterId": "mimic_ambush",
+          "lootGold": 70,
+          "lootPotions": 1,
+          "skillBonusDamage": 1,
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_forest_idol",
+          "label": "Speak to the Mossy Forest Idol",
+          "icon": "🗿",
+          "description": "An ancient vine-draped stone head blinks emerald eyes and poses a riddle!",
+          "x": -5.5,
+          "z": 1.6,
+          "kind": "riddle",
+          "riddleSpeaker": "Ancient Mossy Idol",
+          "riddleQuestion": "I have roots nobody sees, I stand taller than kings, my arms reach the sky, yet I never take a step. What am I?",
+          "riddleHint": "Look all around you in the Whispering Woods!",
+          "riddleAnswers": ["tree", "trees", "oak", "pine", "forest"],
+          "riddleRewardGold": 60,
+          "riddleRewardPotions": 1,
+          "riddleBonusDamage": 2,
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_wolf_dilemma",
+          "label": "The Snared Timber Wolf Cub",
+          "icon": "⚖️",
+          "description": "A whimpering wolf cub is tangled in goblin netting beside a pile of stolen coins.",
+          "x": 5.2,
+          "z": 2.4,
+          "kind": "dilemma",
+          "dilemmaTitle": "The Snared Wolf Cub",
+          "dilemmaPrompt": "Do you pause to free and feed the cub, or grab the unattended goblin gold pouch first?",
+          "dilemmaOptions": [
+            {
+              "id": "wolf_free",
+              "label": "Free & Feed the Wolf Cub",
+              "icon": "🐾",
+              "description": "The grateful woodland spirit blesses your party (+1 Potion, +2 AC, +10 HP)!",
+              "outcomeText": "The cub bounds happily into the ferns as emerald fireflies swirl around the party (+1 Potion, +2 AC, +10 HP)!",
+              "potionDelta": 1,
+              "bonusAcDelta": 2,
+              "hpDelta": 10
+            },
+            {
+              "id": "wolf_gold",
+              "label": "Grab the Goblin Gold Stash",
+              "icon": "💰",
+              "description": "Snatch +65 Gold each right away—but it snaps a noisy goblin snare (-4 HP)!",
+              "outcomeText": "Every hero stuffs +65 Gold into their pockets, though a goblin spring-trap clips your shins (-4 HP)!",
+              "goldDelta": 65,
+              "hpDelta": -4
+            }
+          ],
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_warcamp_trail",
+          "label": "Storm the Goblin War Camp",
+          "icon": "🔥",
+          "description": "Drums thunder ahead where Warlord Krag guards the stolen hoard!",
+          "x": 0,
+          "z": -8.2,
+          "kind": "portal",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    },
+    {
+      "id": "goblin_warcamp",
+      "title": "Act III: The Goblin War Camp",
+      "subtitle": "Roaring war-fires illuminate Warlord Krag's massive totem in the heart of the wilds.",
+      "biome": "forest",
+      "weather": "embers",
+      "groundColor": "#33472d",
+      "fogColor": "#1c1f16",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "forest",
+        "titleCard": "MARCH TO THE GOBLIN WAR CAMP",
+        "narration": "War drums rumble beneath the ancient canopy as the party pushes through the darkened pines toward Warlord Krag's blazing encampment."
+      },
+      "props": [
+        { "id": "b_totem", "modelUrl": "/models/quest/ogre_war_totem.glb", "x": 0, "z": -8.8, "scale": 3.0 },
+        { "id": "b_fire1", "modelUrl": "/models/props/bonfire.glb", "x": -4.5, "z": -5.2, "scale": 4.0, "hasFireLight": true },
+        { "id": "b_fire2", "modelUrl": "/models/props/bonfire.glb", "x": 4.5, "z": -5.2, "scale": 4.0, "hasFireLight": true },
+        { "id": "b_ban1", "modelUrl": "/models/dungeon/banner_patternc_green.glb", "x": -3.4, "z": -9.0, "scale": 1.6 },
+        { "id": "b_ban2", "modelUrl": "/models/dungeon/banner_patternc_green.glb", "x": 3.4, "z": -9.0, "scale": 1.6 },
+        { "id": "b_logs1", "modelUrl": "/models/resources/wood_log_stack.glb", "x": -7.5, "z": -2.5, "rotation": 1.1, "scale": 1.8 },
+        { "id": "b_logs2", "modelUrl": "/models/resources/wood_log_stack.glb", "x": 7.5, "z": -2.5, "rotation": -1.1, "scale": 1.8 },
+        { "id": "b_gold", "modelUrl": "/models/resources/gems_pile_large.glb", "x": 0, "z": -7.2, "scale": 2.4 },
+        { "id": "b_oak1", "modelUrl": "/models/foliage/oak_3.glb", "x": -11.5, "z": -8.0, "scale": 2.5 },
+        { "id": "b_oak2", "modelUrl": "/models/foliage/oak_5.glb", "x": 11.5, "z": -8.0, "scale": 2.5 },
+        { "id": "b_pine1", "modelUrl": "/models/foliage/pine_3.glb", "x": -11.5, "z": 3.5, "scale": 2.3 },
+        { "id": "b_pine2", "modelUrl": "/models/foliage/pine_4.glb", "x": 11.5, "z": 3.5, "scale": 2.3 }
+      ],
+      "pois": [
+        {
+          "id": "poi_warlord_boss",
+          "label": "Battle Warlord Krag & Snarltooth!",
+          "icon": "🪓",
+          "description": "The hulking Orc Warlord bellows as Warchief Snarltooth and a giant forest spider charge!",
+          "x": 0,
+          "z": -5.2,
+          "kind": "combat",
+          "encounterId": "boss_warlord_krag",
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_topple_totem",
+          "label": "Topple the Goblin War Totem",
+          "icon": "🏆",
+          "description": "Smash the cursed totem and scatter the Goblin Horde for good!",
+          "x": 0,
+          "z": -8.0,
+          "kind": "victory",
+          "requiresPoiId": "poi_warlord_boss",
+          "lockedWarningSpeaker": "Warlord Krag",
+          "lockedWarningLine": "Hargh! Touch my totem and I'll feed your boots to the boars! ATTACK, HORDE!",
+          "encounterId": "boss_warlord_krag",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    }
+  ],
+  "encounters": {
+    "forest_ambush": [
+      {
+        "id": "gob_raider_1",
+        "name": "Goblin Scrapper",
+        "modelUrl": "/models/creatures/goblin.glb",
+        "baseHp": 20,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": -3.2,
+        "z": -4.4,
+        "attackName": "Ankle Shank",
+        "projectileFx": "none"
+      },
+      {
+        "id": "dire_wolf_1",
+        "name": "Dire Timber Wolf",
+        "modelUrl": "/models/creatures/wolf.glb",
+        "baseHp": 26,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d8+3",
+        "isBoss": false,
+        "x": 0,
+        "z": -5.0,
+        "attackName": "Savage Bite",
+        "projectileFx": "none"
+      },
+      {
+        "id": "war_boar_1",
+        "name": "Tusked War Boar",
+        "modelUrl": "/models/creatures/wild_boar.glb",
+        "baseHp": 28,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": 3.4,
+        "z": -4.4,
+        "attackName": "Tusk Charge",
+        "projectileFx": "none"
+      }
+    ],
+    "boss_warlord_krag": [
+      {
+        "id": "boss_krag",
+        "name": "Warlord Krag",
+        "modelUrl": "/models/creatures/orcenemy.glb",
+        "baseHp": 58,
+        "ac": 14,
+        "attackBonus": 6,
+        "damageDice": "2d6+4",
+        "isBoss": true,
+        "x": 0,
+        "z": -5.5,
+        "attackName": "Skullsplitter Smash",
+        "projectileFx": "none"
+      },
+      {
+        "id": "warchief_snarltooth",
+        "name": "Warchief Snarltooth",
+        "modelUrl": "/models/creatures/goblin.glb",
+        "baseHp": 28,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d8+3",
+        "isBoss": false,
+        "x": -3.6,
+        "z": -4.2,
+        "attackName": "Goblin Firebomb",
+        "projectileFx": "fire"
+      },
+      {
+        "id": "giant_spider_1",
+        "name": "Briarfang Spider",
+        "modelUrl": "/models/creatures/spider.glb",
+        "baseHp": 26,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": 3.6,
+        "z": -4.2,
+        "attackName": "Venom Fang",
+        "projectileFx": "none"
+      }
+    ],
+    "mimic_ambush": [
+      {
+        "id": "enemy_forest_mimic",
+        "name": "Briarwood Mimic",
+        "modelUrl": "/models/dungeon/chest_mimic.glb",
+        "baseHp": 38,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "2d6+2",
+        "isBoss": true,
+        "x": 0,
+        "z": -4.6,
+        "attackName": "Splintering Bite",
+        "projectileFx": "none"
+      }
+    ]
+  }
+}

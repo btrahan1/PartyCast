@@ -1,0 +1,401 @@
+{
+  "id": "winterkeep-star",
+  "title": "The Stolen Star of Winterkeep",
+  "badge": "🎄 CHRISTMAS ONE-SHOT",
+  "tagline": "Reclaim the holiday star from Lord Malakor's frozen vault!",
+  "description": "Snow swirls around The Hearthstone Inn as Lord Malakor steals the sacred Star of Winterkeep. Battle frostbound skeletons, uncover tavern secrets, and storm the Sunken Frost Vault!",
+  "recommendedVoice": "sage",
+  "lobbyIntro": "Snow swirls outside The Hearthstone Inn. Scan the QR code on your phone to forge your hero and gather by the fire!",
+  "victoryText": "VICTORY! The Star of Winterkeep blazes with warm holiday light, banishing the frost forever. Raise your glasses to the heroes of Winterkeep!",
+  "cutscene": {
+    "titleCard": "THE STOLEN STAR OF WINTERKEEP",
+    "beat1Narration": "Winter has fallen hard upon the village of Winterkeep. Beside the roaring hearth, brave souls gather, unaware that darkness is already at the gates.",
+    "cameo": {
+      "name": "Lord Malakor",
+      "speakerVoice": "villain",
+      "modelUrl": "/models/chars/enemies/necromancer.glb",
+      "weaponUrl": "/models/weapons/skeleton_staff.glb",
+      "x": 7.2,
+      "z": 2.6,
+      "facing": -2.2,
+      "height": 3.15,
+      "color": "#38bdf8",
+      "projectileFx": "frost",
+      "targetX": 0,
+      "targetZ": -1.0,
+      "speech": "The Star of Winterkeep is mine! Let eternal frost swallow your little feast, mortals!"
+    },
+    "beat3NarrationTemplate": "The Star is gone, and the frost deepens by the hour. Now it falls to {partyList} to reclaim the light! Raise your blades, ready your spells, and begin your quest!"
+  },
+  "scenes": [
+    {
+      "id": "tavern",
+      "title": "Act I: The Hearthstone Inn",
+      "subtitle": "Snow falls outside while ale flows within—until trouble knocks.",
+      "biome": "tavern",
+      "weather": "snow",
+      "groundColor": "#475569",
+      "fogColor": "#1e2b45",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "props": [
+        { "id": "inn", "modelUrl": "/models/props/inn.glb", "x": 0, "z": -10.5, "rotation": 0, "scale": 1.6 },
+        { "id": "house_l", "modelUrl": "/models/props/house_1.glb", "x": -11.5, "z": -8, "rotation": 0.45, "scale": 1.45 },
+        { "id": "smith_r", "modelUrl": "/models/props/blacksmith.glb", "x": 11.5, "z": -8, "rotation": -0.45, "scale": 1.45 },
+        { "id": "bonfire", "modelUrl": "/models/props/bonfire.glb", "x": 0, "z": -1.0, "scale": 4.8, "hasFireLight": true },
+        { "id": "market1", "modelUrl": "/models/props/market_stand_1.glb", "x": -7.5, "z": -3.5, "rotation": 0.6, "scale": 1.4 },
+        { "id": "barrel1", "modelUrl": "/models/props/barrel.glb", "x": -5.5, "z": -6.5, "scale": 1.3 },
+        { "id": "barrel2", "modelUrl": "/models/props/barrel.glb", "x": 6.5, "z": -5.5, "scale": 1.3 },
+        { "id": "crate1", "modelUrl": "/models/props/crate_wooden.glb", "x": 7.2, "z": -2.0, "scale": 1.4 },
+        { "id": "cart1", "modelUrl": "/models/props/cart.glb", "x": -9.5, "z": 3.5, "rotation": 0.8, "scale": 1.3 },
+        { "id": "arch_exit", "modelUrl": "/models/dungeon/arch_gate.glb", "x": 9.8, "z": 3.5, "rotation": -1.57, "scale": 1.5 },
+        { "id": "banner_r", "modelUrl": "/models/dungeon/banner_red.glb", "x": -3.5, "z": -6.2, "scale": 1.5 },
+        { "id": "banner_g", "modelUrl": "/models/dungeon/banner_green.glb", "x": 3.5, "z": -6.2, "scale": 1.5 },
+        { "id": "pine1", "modelUrl": "/models/foliage/pine_1.glb", "x": -13, "z": -1, "scale": 1.8 },
+        { "id": "pine2", "modelUrl": "/models/foliage/pine_2.glb", "x": -12, "z": 7, "scale": 1.6 },
+        { "id": "pine3", "modelUrl": "/models/foliage/pine_3.glb", "x": 13, "z": -1.5, "scale": 1.9 },
+        { "id": "pine4", "modelUrl": "/models/foliage/pine_4.glb", "x": 12.5, "z": 7.5, "scale": 1.7 },
+        { "id": "pine5", "modelUrl": "/models/foliage/pine_2.glb", "x": -6.5, "z": -13.5, "scale": 2.0 },
+        { "id": "pine6", "modelUrl": "/models/foliage/pine_5.glb", "x": 6.5, "z": -13.5, "scale": 2.1 },
+        { "id": "rock1", "modelUrl": "/models/foliage/rock_1.glb", "x": -10, "z": -3, "scale": 1.4 },
+        { "id": "rock2", "modelUrl": "/models/foliage/rock_2.glb", "x": 10.5, "z": -4, "scale": 1.3 }
+      ],
+      "pois": [
+        {
+          "id": "poi_innkeeper",
+          "label": "Talk to Barkeep Barnaby",
+          "icon": "🍺",
+          "description": "The worried tavern keeper waves you over by the hearth.",
+          "x": -5.5,
+          "z": -3.5,
+          "kind": "npc",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Barkeep Barnaby",
+          "npcModelUrl": "/models/chars/players/druid.glb",
+          "npcWeaponUrl": "/models/tools/torch.glb",
+          "npcLine": "Thank heavens you're here! Lord Malakor stole the Star of Winterkeep and fled through the snowbound gate into the Frost Vault!",
+          "secretWhisper": "Barnaby slips you a brass key: \"The frozen chest in the courtyard holds extra spiced potions—grab them before the skeletons notice!\""
+        },
+        {
+          "id": "poi_gift_crate",
+          "label": "Inspect the Wrapped Crate",
+          "icon": "🎁",
+          "description": "A glowing holiday supply crate left near the stacked barrels.",
+          "x": 6.5,
+          "z": -2.0,
+          "kind": "chest",
+          "resolved": false,
+          "votes": [],
+          "lootGold": 35,
+          "lootPotions": 1
+        },
+        {
+          "id": "poi_winterkeep_shop",
+          "label": "Winterkeep Market Peddler",
+          "icon": "🛒",
+          "description": "Spend your Gold on Potions, Runed Weapon Oil (+3 DMG), and Mithril Charms!",
+          "x": -7.2,
+          "z": -1.5,
+          "kind": "shop",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Peddler Pip",
+          "npcModelUrl": "/models/chars/players/rogue_hooded.glb",
+          "npcWeaponUrl": "/models/tools/torch.glb",
+          "shopTitle": "Pip's Holiday Armory & Potions",
+          "shopGreeting": "Cold night for questing! Spend your Gold here on Runed Oil, Mithril Charms, and spiced Potions!"
+        },
+        {
+          "id": "poi_leave_tavern",
+          "label": "March to Frostlit Courtyard",
+          "icon": "🚪",
+          "description": "Step through the snowbound gate toward the ancient graveyard.",
+          "x": 8.5,
+          "z": 4.0,
+          "kind": "portal",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    },
+    {
+      "id": "courtyard",
+      "title": "Act II: The Frostlit Courtyard",
+      "subtitle": "Moonlight glints off ancient gravestones and rattling bones.",
+      "biome": "courtyard",
+      "weather": "snow",
+      "groundColor": "#3b4c66",
+      "fogColor": "#17253e",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "graveyard",
+        "titleCard": "THE ROAD TO THE FROSTLIT COURTYARD",
+        "narration": "Snow crunches beneath your boots as you leave the warmth of the inn behind, marching down the moonlit graveyard lane toward the Frostlit Courtyard."
+      },
+      "props": [
+        { "id": "col1", "modelUrl": "/models/props/column.glb", "x": -7, "z": -6, "scale": 1.5 },
+        { "id": "col2", "modelUrl": "/models/props/column_broken.glb", "x": 7, "z": -6, "scale": 1.5 },
+        { "id": "col3", "modelUrl": "/models/props/column.glb", "x": -7, "z": 5, "scale": 1.5 },
+        { "id": "col4", "modelUrl": "/models/props/column_broken.glb", "x": 7, "z": 5, "scale": 1.5 },
+        { "id": "grave1", "modelUrl": "/models/props/gravestone_cross.glb", "x": -4.5, "z": -3.5, "rotation": 0.3, "scale": 1.6 },
+        { "id": "grave2", "modelUrl": "/models/props/gravestone_decorative.glb", "x": 4.5, "z": -2.5, "rotation": -0.4, "scale": 1.6 },
+        { "id": "bonfire_c", "modelUrl": "/models/props/bonfire.glb", "x": 0, "z": -1, "scale": 4.0, "hasFireLight": true },
+        { "id": "crypt_gate", "modelUrl": "/models/dungeon/arch_gate.glb", "x": 0, "z": -9.5, "rotation": 0, "scale": 1.7 },
+        { "id": "banner_b1", "modelUrl": "/models/dungeon/banner_blue.glb", "x": -3, "z": -9, "scale": 1.6 },
+        { "id": "banner_b2", "modelUrl": "/models/dungeon/banner_blue.glb", "x": 3, "z": -9, "scale": 1.6 },
+        { "id": "cpine1", "modelUrl": "/models/foliage/pine_1.glb", "x": -11.5, "z": -7, "scale": 2.0 },
+        { "id": "cpine2", "modelUrl": "/models/foliage/pine_3.glb", "x": 11.5, "z": -7, "scale": 2.0 },
+        { "id": "cpine3", "modelUrl": "/models/foliage/dead_1.glb", "x": -10.5, "z": 2, "scale": 1.7 },
+        { "id": "cpine4", "modelUrl": "/models/foliage/dead_2.glb", "x": 10.5, "z": 2, "scale": 1.7 },
+        { "id": "c_well", "modelUrl": "/models/props/well.glb", "x": -5.6, "z": 1.8, "scale": 1.5 },
+        { "id": "c_chest_prop", "modelUrl": "/models/dungeon/chest_large_gold.glb", "x": 6.0, "z": -2.5, "rotation": -0.8, "scale": 1.4 }
+      ],
+      "pois": [
+        {
+          "id": "poi_bone_ambush",
+          "label": "Investigate Rattling Bones",
+          "icon": "💀",
+          "description": "Something icy and undead is rising near the gravestones!",
+          "x": -2.0,
+          "z": -3.0,
+          "kind": "combat",
+          "encounterId": "courtyard_ambush",
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_frozen_chest",
+          "label": "Pick the Suspicious Frozen Chest",
+          "icon": "🎲",
+          "description": "A gilded chest frosted shut—wait, did the lid just twitch? (DEX Check!)",
+          "x": 6.0,
+          "z": -2.5,
+          "kind": "skill_check",
+          "skillStat": "DEX",
+          "skillDc": 13,
+          "skillPrompt": "Deftly disarm the icy latch before whatever is inside wakes up!",
+          "skillSuccessText": "Nimble fingers disarm the frost rune and scoop out the hoard cleanly!",
+          "skillFailText": "SNAP! The chest springs open with rows of jagged teeth—IT'S A FROST MIMIC!",
+          "skillFailEncounterId": "mimic_ambush",
+          "lootGold": 60,
+          "lootPotions": 1,
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_wishing_well",
+          "label": "The Frozen Wishing Well",
+          "icon": "⚖️",
+          "description": "Shimmering coins glint beneath a thin sheet of enchanted winter ice.",
+          "x": -5.6,
+          "z": 1.8,
+          "kind": "dilemma",
+          "dilemmaTitle": "The Frozen Wishing Well",
+          "dilemmaPrompt": "A warm winter spirit whispers from below the ice. Do you offer tribute or smash the ice for treasure?",
+          "dilemmaOptions": [
+            {
+              "id": "well_wish",
+              "label": "Toss 15 Gold & Make a Wish",
+              "icon": "✨",
+              "description": "Spend 15g each to receive a radiant Winter Blessing (+10 HP, Full Mana, +2 Permanent DMG!).",
+              "outcomeText": "Golden starlight erupts from the well, filling every hero with radiant holiday strength (+2 DMG, +10 HP, Full Mana)!",
+              "goldDelta": -15,
+              "hpDelta": 10,
+              "manaRestore": true,
+              "bonusDamageDelta": 2
+            },
+            {
+              "id": "well_smash",
+              "label": "Smash the Ice for Sunken Gold",
+              "icon": "⛏️",
+              "description": "Grab +55 Gold each from the icy basin, risking a sharp frostbite backlash (-5 HP).",
+              "outcomeText": "You shatter the ice and pocket +55 Gold each—though a stinging wave of winter frost bites back (-5 HP)!",
+              "goldDelta": 55,
+              "hpDelta": -5
+            }
+          ],
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_enter_crypt",
+          "label": "Descend into Frost Vault",
+          "icon": "🗝️",
+          "description": "Enter the subterranean lair of Lord Malakor.",
+          "x": 0,
+          "z": -8.0,
+          "kind": "portal",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    },
+    {
+      "id": "crypt",
+      "title": "Act III: The Sunken Frost Vault",
+      "subtitle": "The stolen Star of Winterkeep pulses atop Lord Malakor's altar.",
+      "biome": "crypt",
+      "weather": "snow",
+      "groundColor": "#263147",
+      "fogColor": "#12182b",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "stairs",
+        "titleCard": "DESCENDING INTO THE FROST VAULT",
+        "narration": "Frost creeps across the ancient stairwell as the party descends torchlit stone steps deep beneath the courtyard into Lord Malakor's Sunken Vault."
+      },
+      "props": [
+        { "id": "c_arch1", "modelUrl": "/models/dungeon/arch.glb", "x": 0, "z": -9.5, "scale": 1.6 },
+        { "id": "c_col1", "modelUrl": "/models/props/column.glb", "x": -6, "z": -7, "scale": 1.5 },
+        { "id": "c_col2", "modelUrl": "/models/props/column.glb", "x": 6, "z": -7, "scale": 1.5 },
+        { "id": "c_col3", "modelUrl": "/models/props/column.glb", "x": -6, "z": 2, "scale": 1.5 },
+        { "id": "c_col4", "modelUrl": "/models/props/column.glb", "x": 6, "z": 2, "scale": 1.5 },
+        { "id": "c_fire1", "modelUrl": "/models/props/bonfire.glb", "x": -4.2, "z": -5.5, "scale": 3.4, "hasFireLight": true },
+        { "id": "c_fire2", "modelUrl": "/models/props/bonfire.glb", "x": 4.2, "z": -5.5, "scale": 3.4, "hasFireLight": true },
+        { "id": "c_ban1", "modelUrl": "/models/dungeon/banner_patterna_red.glb", "x": -3.2, "z": -9, "scale": 1.5 },
+        { "id": "c_ban2", "modelUrl": "/models/dungeon/banner_patterna_red.glb", "x": 3.2, "z": -9, "scale": 1.5 }
+      ],
+      "pois": [
+        {
+          "id": "poi_boss_fight",
+          "label": "Challenge Lord Malakor!",
+          "icon": "👑",
+          "description": "The Frost Necromancer turns from the altar, staff crackling with dark ice!",
+          "x": 0,
+          "z": -5.5,
+          "kind": "combat",
+          "encounterId": "boss_malakor",
+          "resolved": false,
+          "votes": []
+        },
+        {
+          "id": "poi_claim_star",
+          "label": "Claim the Star of Winterkeep",
+          "icon": "⭐",
+          "description": "Restore the holiday star and save the village!",
+          "x": 0,
+          "z": -8.0,
+          "kind": "victory",
+          "requiresPoiId": "poi_boss_fight",
+          "lockedWarningSpeaker": "Lord Malakor",
+          "lockedWarningLine": "Fools! You dare reach for the Star of Winterkeep while I still draw breath? RISE, MY MINIONS!",
+          "encounterId": "boss_malakor",
+          "resolved": false,
+          "votes": []
+        }
+      ]
+    }
+  ],
+  "encounters": {
+    "courtyard_ambush": [
+      {
+        "id": "enemy_skel_1",
+        "name": "Rimeblade Skeleton",
+        "modelUrl": "/models/chars/enemies/skeleton_warrior.glb",
+        "weaponUrl": "/models/weapons/skeleton_blade.glb",
+        "shieldUrl": "/models/weapons/skeleton_shield_large_a.glb",
+        "baseHp": 24,
+        "ac": 13,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": -3.2,
+        "z": -4.5,
+        "attackName": "Rimeblade Slash",
+        "projectileFx": "none"
+      },
+      {
+        "id": "enemy_skel_mage",
+        "name": "Frostbone Acolyte",
+        "modelUrl": "/models/chars/enemies/skeleton_mage.glb",
+        "weaponUrl": "/models/weapons/skeleton_staff.glb",
+        "baseHp": 20,
+        "ac": 12,
+        "attackBonus": 5,
+        "damageDice": "1d8+3",
+        "isBoss": false,
+        "x": 0,
+        "z": -5.5,
+        "attackName": "Icicle Shard",
+        "projectileFx": "frost"
+      },
+      {
+        "id": "enemy_skel_2",
+        "name": "Crypt Skirmisher",
+        "modelUrl": "/models/chars/enemies/skeleton_dagger.glb",
+        "weaponUrl": "/models/weapons/skeleton_axe.glb",
+        "baseHp": 22,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d6+3",
+        "isBoss": false,
+        "x": 3.2,
+        "z": -4.5,
+        "attackName": "Rusty Cleaver",
+        "projectileFx": "none"
+      }
+    ],
+    "boss_malakor": [
+      {
+        "id": "enemy_boss_malakor",
+        "name": "Lord Malakor the Frostmancer",
+        "modelUrl": "/models/chars/enemies/necromancer.glb",
+        "weaponUrl": "/models/weapons/skeleton_staff.glb",
+        "baseHp": 52,
+        "ac": 14,
+        "attackBonus": 6,
+        "damageDice": "2d6+3",
+        "isBoss": true,
+        "x": 0,
+        "z": -5.5,
+        "attackName": "Dark Frost Bolt",
+        "projectileFx": "frost"
+      },
+      {
+        "id": "enemy_golem",
+        "name": "Yule Bone Golem",
+        "modelUrl": "/models/chars/enemies/skeleton_golem.glb",
+        "baseHp": 34,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d10+3",
+        "isBoss": false,
+        "x": -3.8,
+        "z": -4.0,
+        "attackName": "Crushing Slam",
+        "projectileFx": "none"
+      },
+      {
+        "id": "enemy_crypt_rogue",
+        "name": "Frostbite Stalker",
+        "modelUrl": "/models/chars/enemies/skeleton_rogue.glb",
+        "weaponUrl": "/models/weapons/skeleton_blade.glb",
+        "baseHp": 24,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": 3.8,
+        "z": -4.0,
+        "attackName": "Shadow Lunge",
+        "projectileFx": "none"
+      }
+    ],
+    "mimic_ambush": [
+      {
+        "id": "enemy_frost_mimic",
+        "name": "Ravenous Frost Mimic",
+        "modelUrl": "/models/dungeon/chest_mimic.glb",
+        "baseHp": 40,
+        "ac": 13,
+        "attackBonus": 6,
+        "damageDice": "2d6+2",
+        "isBoss": true,
+        "x": 0,
+        "z": -4.6,
+        "attackName": "Chomping Maw",
+        "projectileFx": "frost"
+      }
+    ]
+  }
+}

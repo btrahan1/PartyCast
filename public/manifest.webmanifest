@@ -1,0 +1,18 @@
+{
+  "name": "PartyCast — AI Dungeon Master",
+  "short_name": "PartyCast",
+  "description": "Couch co-op 3D D&D Party Client",
+  "start_url": "/play",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

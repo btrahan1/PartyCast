@@ -1,0 +1,438 @@
+{
+  "id": "valley-of-the-amber-fang",
+  "title": "Valley of the Amber Fang",
+  "badge": "🦖 LOST WORLD",
+  "tagline": "Cross a volcanic chasm and face a towering T-Rex in a golden prehistoric valley!",
+  "description": "Deep beyond the northern peaks lies a hidden autumn valley untouched by time—where giant wasps buzz beneath amber pines, armored triceratops guard molten bridges, and Rexor the Apex King rules from a volcanic altar!",
+  "recommendedVoice": "baritone",
+  "lobbyIntro": "Golden leaves drift around the expedition camp at the edge of the Lost Valley. Scan the QR code on your phone to join the safari!",
+  "victoryText": "THE APEX KING FALLS! Rexor lets out one final earth-shaking roar before collapsing upon the amber altar. The Lost Valley is safe, and your expedition returns home loaded with prehistoric gold and legends!",
+  "cutscene": {
+    "titleCard": "VALLEY OF THE AMBER FANG",
+    "beat1Narration": "Hidden behind a ring of steaming volcanic peaks lies the Valley of the Amber Fang—an autumn wilderness where prehistoric giants still walk the earth.",
+    "cameo": {
+      "name": "Rexor the Apex King",
+      "speakerVoice": "villain",
+      "modelUrl": "/models/creatures/trex.glb",
+      "x": 0,
+      "z": -4.8,
+      "facing": 0,
+      "height": 3.5,
+      "color": "#f97316",
+      "projectileFx": "fire",
+      "targetX": 0,
+      "targetZ": 1.2,
+      "speech": "Tiny two-legs trespass in my valley! Cross my bone bridge if you dare—you will make a crunchy afternoon snack!"
+    },
+    "beat3NarrationTemplate": "The ground trembles beneath a thunderous roar echoing from the crater! Tonight, {partyList} must brave the golden canopy, cross the lava chasm, and dethrone the Apex King!"
+  },
+  "scenes": [
+    {
+      "id": "golden_canopy",
+      "title": "Act I: The Golden Canopy",
+      "subtitle": "Amber pines, steaming campfires, buzzing giant wasps—and a hidden expedition trail.",
+      "layout": "framed_wilds",
+      "biome": "autumn",
+      "weather": "fireflies",
+      "groundColor": "#6b4c24",
+      "fogColor": "#2a1b10",
+      "ambientAudio": "/audio/sfx/amb_forest.mp3",
+      "props": [
+        { "id": "gc_t1", "modelUrl": "/models/dungeon/tree_pine_orange_large.glb", "x": -9.5, "z": -6.5, "scale": 2.4 },
+        { "id": "gc_t2", "modelUrl": "/models/dungeon/tree_pine_yellow_large.glb", "x": -5.8, "z": -9.2, "scale": 2.3 },
+        { "id": "gc_t3", "modelUrl": "/models/dungeon/tree_pine_orange_large.glb", "x": 5.8, "z": -9.0, "scale": 2.5 },
+        { "id": "gc_t4", "modelUrl": "/models/dungeon/tree_pine_yellow_large.glb", "x": 9.8, "z": -6.2, "scale": 2.3 },
+        { "id": "gc_t5", "modelUrl": "/models/dungeon/tree_pine_orange_medium.glb", "x": -11.2, "z": 1.5, "scale": 2.0 },
+        { "id": "gc_t6", "modelUrl": "/models/dungeon/tree_pine_yellow_medium.glb", "x": 11.0, "z": 1.8, "scale": 2.0 },
+        { "id": "gc_tent1", "modelUrl": "/models/props/tent_open.glb", "x": -6.2, "z": -2.4, "rotation": 0.6, "scale": 2.1 },
+        { "id": "gc_tent2", "modelUrl": "/models/props/tent_small.glb", "x": -7.8, "z": 1.6, "rotation": 1.1, "scale": 1.9 },
+        { "id": "gc_fire", "modelUrl": "/models/props/bonfire.glb", "x": -2.4, "z": -1.2, "scale": 3.5, "hasFireLight": true },
+        { "id": "gc_rock1", "modelUrl": "/models/dungeon/rocks_gold.glb", "x": 6.4, "z": -2.2, "scale": 1.8 },
+        { "id": "gc_rock2", "modelUrl": "/models/dungeon/rocks.glb", "x": 8.0, "z": 2.8, "scale": 1.9 },
+        { "id": "gc_chest", "modelUrl": "/models/dungeon/chest_gold.glb", "x": 5.8, "z": 1.6, "rotation": -1.2, "scale": 1.5 },
+        { "id": "gc_bar", "modelUrl": "/models/dungeon/barrel_small_stack.glb", "x": -4.4, "z": -4.0, "scale": 1.5 },
+        { "id": "gc_gate", "modelUrl": "/models/dungeon/arch_gate.glb", "x": 0.2, "z": -8.2, "scale": 1.7 },
+        { "id": "gc_fern1", "modelUrl": "/models/foliage/fern.glb", "x": -3.2, "z": -6.4, "scale": 1.8 },
+        { "id": "gc_fern2", "modelUrl": "/models/foliage/fern.glb", "x": 3.6, "z": -6.2, "scale": 1.8 }
+      ],
+      "pois": [
+        {
+          "id": "poi_ranger_rowan",
+          "label": "Talk to Scout Rowan",
+          "icon": "🧭",
+          "description": "The grizzled safari ranger waves you over to the campfire with a hand-drawn dinosaur map.",
+          "x": -4.6,
+          "z": -1.6,
+          "kind": "npc",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Scout Rowan",
+          "npcModelUrl": "/models/chars/players/ranger.glb",
+          "npcLine": "Thank goodness reinforcements arrived! A Triceratops blocked the volcanic Bone-Bridge, and giant wasps just raided our supply crates!",
+          "secretWhisper": "Rowan whispers to you alone: \"That shiny amber chest by the boulders? Tap it gently—half the chests out here have teeth!\""
+        },
+        {
+          "id": "poi_camp_shop",
+          "label": "Expedition Supply Tent",
+          "icon": "🛒",
+          "description": "Spend Gold on Runed Weapon Oil (+3 DMG), Mithril Charms, and Healing Potions before crossing the chasm!",
+          "x": -6.2,
+          "z": 1.8,
+          "kind": "shop",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Quartermaster Rowan",
+          "shopTitle": "Amber Valley Expedition Outfitter",
+          "shopGreeting": "Going up against dinosaurs? Better stock up on Potions and Runed Oil while you still have all your limbs!"
+        },
+        {
+          "id": "poi_amber_chest",
+          "label": "Inspect the Glowing Amber Chest",
+          "icon": "🧰",
+          "description": "A fossilized golden chest hums near the boulders—check carefully for a trap!",
+          "x": 5.8,
+          "z": 1.6,
+          "kind": "skill_check",
+          "resolved": false,
+          "votes": [],
+          "skillStat": "DEX",
+          "skillDc": 12,
+          "skillPrompt": "Carefully unlatch the fossilized amber chest without waking whatever might be hiding inside!",
+          "skillSuccessText": "Click! You disarm the amber spring-lock cleanly and scoop up ancient gold coins and a healing elixir!",
+          "skillFailText": "SNAP! The chest springs wide open with razor-sharp teeth—it's a hungry Amber Mimic!",
+          "lootGold": 55,
+          "lootPotions": 1,
+          "skillFailDamage": 5,
+          "skillFailEncounterId": "enc_amber_mimic"
+        },
+        {
+          "id": "poi_scout_dilemma",
+          "label": "Crossroads: The Amber Nest",
+          "icon": "⚖️",
+          "description": "A giant amber honeycomb gleams beside a wounded explorer's dropped pack.",
+          "x": 1.8,
+          "z": -3.2,
+          "kind": "dilemma",
+          "resolved": false,
+          "votes": [],
+          "dilemmaTitle": "The Prehistoric Crossroads",
+          "dilemmaPrompt": "You spot a shimmering amber nectar vein—and a trapped scout's supply flare nearby. What does the party do?",
+          "dilemmaOptions": [
+            {
+              "id": "opt_harvest",
+              "label": "Harvest the Amber Nectar",
+              "icon": "🍯",
+              "description": "Restore full Mana & gain +35 Gold each, but anger the Giant Wasps!",
+              "outcomeText": "You scoop up the glowing amber nectar—your weapons crackle with energy, right as furious buzzing fills the canopy!",
+              "goldDelta": 35,
+              "manaRestore": true,
+              "ambushEncounterId": "enc_wasp_swarm"
+            },
+            {
+              "id": "opt_rescue",
+              "label": "Rescue the Stranded Scout",
+              "icon": "🩹",
+              "description": "Heal +10 HP & gain +1 Potion each as a thank-you gift.",
+              "outcomeText": "You pull the grateful scout free from the vines! He shares his med-kit and points out a safe path to the bridge.",
+              "hpDelta": 10,
+              "potionDelta": 1
+            }
+          ]
+        },
+        {
+          "id": "poi_wasp_ambush",
+          "label": "Clear the Giant Wasp Nest",
+          "icon": "🐝",
+          "description": "Giant prehistoric wasps buzz aggressively in front of the canyon archway!",
+          "x": 0.4,
+          "z": -5.6,
+          "kind": "combat",
+          "resolved": false,
+          "votes": [],
+          "encounterId": "enc_wasp_swarm"
+        },
+        {
+          "id": "poi_to_bone_bridge",
+          "label": "Cross to the Bone-Bridge Chasm",
+          "icon": "🌋",
+          "description": "Step through the canyon archway toward the volcanic bridge.",
+          "x": 0.2,
+          "z": -8.0,
+          "kind": "portal",
+          "resolved": false,
+          "votes": [],
+          "requiresPoiId": "poi_wasp_ambush",
+          "lockedWarningSpeaker": "Scout Rowan",
+          "lockedWarningLine": "Hold it! Those Giant Wasps are blocking the canyon arch—clear them out first before crossing!"
+        }
+      ]
+    },
+    {
+      "id": "bone_bridge_chasm",
+      "title": "Act II: The Bone-Bridge Chasm",
+      "subtitle": "A narrow stone span suspended high above pulsing molten lava.",
+      "layout": "chokepoint_deck",
+      "biome": "mine",
+      "weather": "embers",
+      "groundColor": "#3b353c",
+      "fogColor": "#231010",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "forest",
+        "titleCard": "ENTERING THE VOLCANIC CANYON",
+        "narration": "Leaving the golden canopy behind, the heroes hike through steaming ferns toward the narrow stone bridge spanning the molten chasm."
+      },
+      "props": [
+        { "id": "bb_statue", "modelUrl": "/models/props/statue_head.glb", "x": -3.8, "z": 1.4, "rotation": 0.6, "scale": 1.9 },
+        { "id": "bb_gold1", "modelUrl": "/models/dungeon/rocks_gold.glb", "x": 3.8, "z": 2.4, "scale": 1.6 },
+        { "id": "bb_gold2", "modelUrl": "/models/dungeon/rocks_gold.glb", "x": -3.9, "z": -5.8, "scale": 1.7 },
+        { "id": "bb_chest", "modelUrl": "/models/dungeon/chest_large_gold.glb", "x": 3.7, "z": -1.4, "rotation": -1.5, "scale": 1.4 },
+        { "id": "bb_lan1", "modelUrl": "/models/dungeon/lantern_standing.glb", "x": -4.2, "z": -2.4, "scale": 1.6 },
+        { "id": "bb_lan2", "modelUrl": "/models/dungeon/lantern_standing.glb", "x": 4.2, "z": -5.6, "scale": 1.6 },
+        { "id": "bb_gate", "modelUrl": "/models/dungeon/arch_gate.glb", "x": 0, "z": -9.8, "scale": 1.7 }
+      ],
+      "pois": [
+        {
+          "id": "poi_fossil_riddle",
+          "label": "Consult the Ancient Stone Oracle",
+          "icon": "🗿",
+          "description": "A carved volcanic head whispers a riddle across the bridge.",
+          "x": -3.2,
+          "z": 1.4,
+          "kind": "riddle",
+          "resolved": false,
+          "votes": [],
+          "riddleSpeaker": "The Fossil Oracle",
+          "riddleQuestion": "I roar without lungs, I glow without sun, I melt the hardest stone when my rivers run. What am I?",
+          "riddleHint": "Look right over the edge of this glowing bridge!",
+          "riddleAnswers": ["lava", "magma", "volcano", "fire"],
+          "riddleRewardGold": 50,
+          "riddleRewardPotions": 1,
+          "riddleBonusDamage": 2
+        },
+        {
+          "id": "poi_bridge_chest",
+          "label": "Loot the Prospector's Cache",
+          "icon": "💰",
+          "description": "A gilded chest wedged against the stone parapet.",
+          "x": 3.4,
+          "z": -1.4,
+          "kind": "chest",
+          "resolved": false,
+          "votes": [],
+          "lootGold": 55,
+          "lootPotions": 1
+        },
+        {
+          "id": "poi_triceratops_charge",
+          "label": "Face the Triceratops & Vipers!",
+          "icon": "🦕",
+          "description": "An armored Triceratops snorts sparks on the narrow bridge, flanked by giant vipers!",
+          "x": 0,
+          "z": -5.2,
+          "kind": "combat",
+          "resolved": false,
+          "votes": [],
+          "encounterId": "enc_bridge_triceratops"
+        },
+        {
+          "id": "poi_to_apex_crater",
+          "label": "Enter the Crater of the Apex King",
+          "icon": "🔥",
+          "description": "Step across the far gate into Rexor's volcanic throne crater.",
+          "x": 0,
+          "z": -9.2,
+          "kind": "portal",
+          "resolved": false,
+          "votes": [],
+          "requiresPoiId": "poi_triceratops_charge",
+          "lockedWarningSpeaker": "The Fossil Oracle",
+          "lockedWarningLine": "You cannot pass while the armored Triceratops holds the bridge! Defeat the guardian first!"
+        }
+      ]
+    },
+    {
+      "id": "apex_king_crater",
+      "title": "Act III: Crater of the Apex King",
+      "subtitle": "Ascend the three-step stone altar where Rexor the T-Rex towers over the valley!",
+      "layout": "boss_dais",
+      "biome": "autumn",
+      "weather": "embers",
+      "stageTier": 4,
+      "groundColor": "#54381d",
+      "fogColor": "#26120c",
+      "ambientAudio": "/audio/sfx/amb_boss.mp3",
+      "travelIn": {
+        "style": "ember_road",
+        "titleCard": "ASCENDING THE AMBER CRATER",
+        "narration": "Embers swirl through the autumn sky as the heroes march up the scorched ridge toward the throne of the Apex King."
+      },
+      "props": [
+        { "id": "ac_t1", "modelUrl": "/models/dungeon/tree_pine_orange_large.glb", "x": -10.5, "z": -3.5, "scale": 2.4 },
+        { "id": "ac_t2", "modelUrl": "/models/dungeon/tree_pine_yellow_large.glb", "x": 10.5, "z": -3.5, "scale": 2.4 },
+        { "id": "ac_rock1", "modelUrl": "/models/dungeon/rocks_gold.glb", "x": -7.2, "z": 2.2, "scale": 2.0 },
+        { "id": "ac_rock2", "modelUrl": "/models/dungeon/rocks_gold.glb", "x": 7.2, "z": 2.2, "scale": 2.0 },
+        { "id": "ac_fire1", "modelUrl": "/models/props/bonfire.glb", "x": -5.0, "z": -0.2, "scale": 3.4, "hasFireLight": true },
+        { "id": "ac_fire2", "modelUrl": "/models/props/bonfire.glb", "x": 5.0, "z": -0.2, "scale": 3.4, "hasFireLight": true },
+        { "id": "ac_chest", "modelUrl": "/models/dungeon/chest_large_gold.glb", "x": -6.0, "z": 2.4, "rotation": 0.9, "scale": 1.6 }
+      ],
+      "pois": [
+        {
+          "id": "poi_crater_chest",
+          "label": "Open the Ancient Hoard Chest",
+          "icon": "💎",
+          "description": "Prehistoric gold and emergency potions tucked beside the glowing rocks.",
+          "x": -5.6,
+          "z": 2.4,
+          "kind": "chest",
+          "resolved": false,
+          "votes": [],
+          "lootGold": 70,
+          "lootPotions": 2
+        },
+        {
+          "id": "poi_boss_rexor",
+          "label": "Challenge Rexor, the Apex King!",
+          "icon": "🦖",
+          "description": "A colossal Tyrannosaurus Rex towers atop the glowing stone dais!",
+          "x": 0,
+          "z": -5.4,
+          "kind": "victory",
+          "resolved": false,
+          "votes": [],
+          "encounterId": "enc_boss_trex"
+        }
+      ]
+    }
+  ],
+  "encounters": {
+    "enc_amber_mimic": [
+      {
+        "id": "amber_mimic_1",
+        "name": "Hungry Amber Mimic",
+        "modelUrl": "/models/dungeon/chest_mimic.glb",
+        "baseHp": 30,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": 4.2,
+        "z": -1.2,
+        "attackName": "Chomp!"
+      }
+    ],
+    "enc_wasp_swarm": [
+      {
+        "id": "wasp_1",
+        "name": "Amber Giant Wasp",
+        "modelUrl": "/models/creatures/wasp.glb",
+        "baseHp": 20,
+        "ac": 11,
+        "attackBonus": 3,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": -2.8,
+        "z": -3.4,
+        "attackName": "Venom Sting"
+      },
+      {
+        "id": "wasp_2",
+        "name": "Canopy Stinger",
+        "modelUrl": "/models/creatures/wasp.glb",
+        "baseHp": 20,
+        "ac": 11,
+        "attackBonus": 3,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": 2.8,
+        "z": -3.4,
+        "attackName": "Dive Sting"
+      }
+    ],
+    "enc_bridge_triceratops": [
+      {
+        "id": "trike_boss",
+        "name": "Armored Triceratops",
+        "modelUrl": "/models/creatures/triceratops.glb",
+        "baseHp": 44,
+        "ac": 13,
+        "attackBonus": 5,
+        "damageDice": "1d10+3",
+        "isBoss": true,
+        "x": 0,
+        "z": -4.6,
+        "attackName": "Horn Charge"
+      },
+      {
+        "id": "viper_1",
+        "name": "Chasm Viper",
+        "modelUrl": "/models/creatures/snake.glb",
+        "baseHp": 18,
+        "ac": 11,
+        "attackBonus": 4,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": -3.2,
+        "z": -2.8,
+        "attackName": "Fang Strike"
+      },
+      {
+        "id": "viper_2",
+        "name": "Cinder Serpent",
+        "modelUrl": "/models/creatures/snake.glb",
+        "baseHp": 18,
+        "ac": 11,
+        "attackBonus": 4,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": 3.2,
+        "z": -2.8,
+        "attackName": "Venom Spit",
+        "projectileFx": "fire"
+      }
+    ],
+    "enc_boss_trex": [
+      {
+        "id": "rexor_boss",
+        "name": "Rexor, the Apex King",
+        "modelUrl": "/models/creatures/trex.glb",
+        "baseHp": 78,
+        "ac": 13,
+        "attackBonus": 6,
+        "damageDice": "2d6+4",
+        "isBoss": true,
+        "x": 0,
+        "z": -5.6,
+        "attackName": "Apex Crunch",
+        "projectileFx": "fire"
+      },
+      {
+        "id": "rex_viper_1",
+        "name": "Amber Fang Viper",
+        "modelUrl": "/models/creatures/snake.glb",
+        "baseHp": 20,
+        "ac": 11,
+        "attackBonus": 4,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": -3.6,
+        "z": -4.2,
+        "attackName": "Coil Strike"
+      },
+      {
+        "id": "rex_viper_2",
+        "name": "Volcanic Wasp",
+        "modelUrl": "/models/creatures/wasp.glb",
+        "baseHp": 20,
+        "ac": 11,
+        "attackBonus": 4,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": 3.6,
+        "z": -4.2,
+        "attackName": "Searing Sting",
+        "projectileFx": "fire"
+      }
+    ]
+  }
+}
