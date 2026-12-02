@@ -504,6 +504,9 @@ class PartyCastGame {
         break;
 
       case 'tv.llm_response': {
+        if (msg.error) {
+          console.warn('[PartyCast] WebGPU LLM response error:', msg.error);
+        }
         const pending = this.pendingLlmRequests.get(msg.reqId);
         if (pending) {
           clearTimeout(pending.timer);

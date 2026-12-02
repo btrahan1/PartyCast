@@ -80,6 +80,8 @@ class TVApp {
   private webgpuEngine: any = null;
   private webgpuLoadedModel = '';
   private webgpuLoading = false;
+  private webgpuQueue: Promise<void> = Promise.resolve();
+  private webgpuCallCount = 0;
 
   constructor() {
     const resetCamBtn = document.getElementById('btn-tv-reset-cam');
@@ -478,30 +480,45 @@ class TVApp {
     }
   }
 
-  private async handleWebLlmRequest(
+  private handleWebLlmRequest(
     reqId: string,
     systemPrompt: string,
     userPrompt: string,
     maxTokens: number
-  ): Promise<void> {
-    if (!this.webgpuEngine) {
-      this.send({ type: 'tv.llm_response', reqId, content: null, error: 'WebGPU engine not loaded' });
-      return;
-    }
-    try {
-      const reply = await this.webgpuEngine.chat.completions.create({
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt }
-        ],
-        max_tokens: maxTokens,
-        temperature: 0.75
-      });
-      const content = reply?.choices?.[0]?.message?.content || null;
-      this.send({ type: 'tv.llm_response', reqId, content });
-    } catch (err: any) {
-      this.send({ type: 'tv.llm_response', reqId, content: null, error: String(err?.message || err) });
-    }
+  ): void {
+    // Serialize WebGPU calls so MLCEngine never rejects overlapping requests!
+    this.webgpuQueue = this.webgpuQueue.then(async () => {
+      if (!this.webgpuEngine) {
+        this.send({ type: 'tv.llm_response', reqId, content: null, error: 'WebGPU engine not loaded' });
+        return;
+      }
+      try {
+        // Gemma models reject role:'system' in WebLLM templates — merge into user prompt safely!
+        const isGemma = /gemma/i.test(this.webgpuLoadedModel);
+        const messages = isGemma
+          ? [{ role: 'user', content: `${systemPrompt}\n\n${userPrompt}` }]
+          : [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ];
+        const reply = await this.webgpuEngine.chat.completions.create({
+          messages,
+          max_tokens: maxTokens,
+          temperature: 0.75
+        });
+        const content = reply?.choices?.[0]?.message?.content || null;
+        if (content) {
+          this.webgpuCallCount++;
+          if (this.aiBadge) {
+            this.aiBadge.textContent = `🌐 WebGPU (${this.webgpuCallCount} AI)`;
+          }
+        }
+        this.send({ type: 'tv.llm_response', reqId, content });
+      } catch (err: any) {
+        console.warn('[PartyCast WebGPU LLM error]', err);
+        this.send({ type: 'tv.llm_response', reqId, content: null, error: String(err?.message || err) });
+      }
+    });
   }
 
   private send(msg: ClientMessage): void {
