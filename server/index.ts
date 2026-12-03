@@ -1723,7 +1723,7 @@ class PartyCastGame {
       });
       this.addLog(
         'Sister Clara',
-        'From all of us here in Winterkeep — to Bart, Mihwa, Teddy, Anna, Dylan, Chris, and Joshua — Merry Christmas, Happy Sixtieth Birthday Bart, and let the holiday adventures begin!',
+        'From all of us here in Winterkeep — to Bart, Mihwa, Teddy, Anna, Dylan, Chris, and Jacob — Merry Christmas, Happy Sixtieth Birthday Bart, and let the holiday adventures begin!',
         'dm'
       );
       this.broadcastState();
@@ -1762,11 +1762,11 @@ class PartyCastGame {
         { type: 'actor.cheer', actorId: 'hol_bard' },
         { type: 'fx.heal', targetId: 'hol_bard', color: '#4ade80' },
         { type: 'sfx.play', sfx: 'buff_apply' },
-        { type: 'cutscene.title', value: 'WELCOME TO THE FEAST!', title: '🎶 CHEERS TO CHRIS & JOSHUA! 🍻' }
+        { type: 'cutscene.title', value: 'WELCOME TO THE FEAST!', title: '🎶 CHEERS TO CHRIS & JACOB! 🍻' }
       ]);
       this.addLog(
         'Barnaby the Bard',
-        "Raise your tankards and strike up the lute for Teddy's Uncle Chris, and Chris's friend, Joshua! Welcome to the party — may your dice roll nothing but natural twenties all weekend long!",
+        "Raise your tankards and strike up the lute for Teddy's Uncle Chris, and Chris's friend, Jacob! Welcome to the party — may your dice roll nothing but natural twenties all weekend long!",
         'dm'
       );
       this.broadcastState();
