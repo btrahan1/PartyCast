@@ -113,6 +113,7 @@ class TVApp {
     if (this.atcAvatar) {
       this.turnPortrait = new TurnPortraitStage(this.atcAvatar);
     }
+    this.setupAutoHideTopbar();
     resetCamBtn?.addEventListener('click', () => this.stage.resetCamera());
     window.addEventListener('keydown', (e) => {
       if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
@@ -132,6 +133,52 @@ class TVApp {
     });
     this.bindUI();
     this.connect();
+  }
+
+  private setupAutoHideTopbar(): void {
+    const topbar = document.getElementById('tv-topbar');
+    if (!topbar) return;
+
+    let hideTimer: number | null = null;
+    let pointerOverBar = false;
+
+    const scheduleHide = (delayMs = 2000) => {
+      if (hideTimer) window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        const activeTag = document.activeElement?.tagName;
+        if (pointerOverBar || (activeTag === 'SELECT' && topbar.contains(document.activeElement))) {
+          return;
+        }
+        topbar.classList.remove('controls-visible');
+      }, delayMs);
+    };
+
+    const showBar = (delayMs = 2200) => {
+      topbar.classList.add('controls-visible');
+      scheduleHide(delayMs);
+    };
+
+    // Show briefly on load so the host sees controls exist, then tuck away cleanly!
+    showBar(3500);
+
+    topbar.addEventListener('mouseenter', () => {
+      pointerOverBar = true;
+      topbar.classList.add('controls-visible');
+      if (hideTimer) window.clearTimeout(hideTimer);
+    });
+    topbar.addEventListener('mouseleave', () => {
+      pointerOverBar = false;
+      scheduleHide(1400);
+    });
+    topbar.addEventListener('focusout', () => {
+      if (!pointerOverBar) scheduleHide(1200);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (e.clientY <= 86) {
+        showBar(2200);
+      }
+    });
   }
 
   private bindUI(): void {
