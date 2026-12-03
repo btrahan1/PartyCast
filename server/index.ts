@@ -2554,7 +2554,14 @@ class PartyCastGame {
       };
 
       cues.push(
-        { type: 'actor.attack', actorId: player.id, targetId: targetAlly.id, anim: ability.anim },
+        {
+          type: 'actor.attack',
+          actorId: player.id,
+          targetId: targetAlly.id,
+          anim: ability.anim,
+          value: `${ability.icon} ${player.name} casts ${ability.name} on ${targetAlly.name}!`,
+          color: '#4ade80'
+        },
         { type: 'fx.heal', targetId: targetAlly.id },
         { type: 'damage.pop', targetId: targetAlly.id, value: `+${healed} HP`, color: '#4ade80' },
         { type: 'sfx.play', sfx: ability.sfx }
@@ -2615,7 +2622,14 @@ class PartyCastGame {
     let totalDamage = 0;
     let anyKilled = false;
 
-    cues.push({ type: 'actor.attack', actorId: player.id, targetId: primaryTarget.id, anim: ability.anim });
+    cues.push({
+      type: 'actor.attack',
+      actorId: player.id,
+      targetId: primaryTarget.id,
+      anim: ability.anim,
+      value: `${ability.icon} ${player.name} prepares ${ability.name}!`,
+      color: '#fbbf24'
+    });
     cues.push({ type: 'sfx.play', sfx: ability.sfx });
 
     if (ability.fx === 'fire' || ability.fx === 'frost' || ability.fx === 'arrow') {
@@ -3248,7 +3262,14 @@ class PartyCastGame {
 
     let dmg = 0;
     const cues: DirectorCue[] = [
-      { type: 'actor.attack', actorId: enemy.id, targetId: target.id, anim: projFx !== 'none' ? 'Spellcast_Shoot' : '1H_Melee_Attack_Chop' },
+      {
+        type: 'actor.attack',
+        actorId: enemy.id,
+        targetId: target.id,
+        anim: projFx !== 'none' ? 'Spellcast_Shoot' : '1H_Melee_Attack_Chop',
+        value: `${enemy.isBoss ? '👑' : '👹'} ${enemy.name} unleashes ${attackLabel}!`,
+        color: '#ef4444'
+      },
       { type: 'sfx.play', sfx: 'mob_undead_attack' }
     ];
 

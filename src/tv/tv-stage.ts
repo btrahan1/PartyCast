@@ -107,6 +107,14 @@ export class TVStage {
   private currentLookAt = new THREE.Vector3(0, 1.2, -1.5);
   private cameraLerpSpeed = 2.5;
   private cutsceneMode = false;
+  private battleCam: {
+    attackerId: string;
+    targetId?: string;
+    elapsed: number;
+    switchAt: number;
+    endAt: number;
+  } | null = null;
+  private camShake = 0;
   private cameraOrbit: {
     centerX: number;
     centerZ: number;
@@ -597,6 +605,9 @@ export class TVStage {
 
     // Update per-layout camera framing by phase (unless an active cutscene is directing the camera!)
     if (!this.cutsceneMode) {
+      if (state.phase !== 'combat') {
+        this.battleCam = null;
+      }
       this.cameraLerpSpeed = 2.5;
       if (state.phase === 'victory') {
         this.cameraPosTarget.set(0, 6.2, 10.2);
@@ -643,6 +654,23 @@ export class TVStage {
         } else {
           this.cameraPosTarget.set(0, 9.6, 14.4);
           this.cameraLookTarget.set(0, 1.3, -1.1);
+        }
+      }
+
+      // Dynamic Turn Spotlight: gently lean the combat camera toward the active Hero deciding their move!
+      if (state.phase === 'combat' && !this.battleCam) {
+        const activeTurn = state.turnOrder[state.activeTurnIndex];
+        if (activeTurn?.kind === 'player') {
+          const hero = state.players.find((p) => p.id === activeTurn.id);
+          if (hero && hero.hp > 0) {
+            const hx = Math.max(-7.5, Math.min(7.5, hero.x));
+            this.cameraPosTarget.set(
+              hx * 0.72 + (hx >= 0 ? 2.2 : -2.2),
+              Math.min(this.cameraPosTarget.y, 4.6),
+              Math.min(this.cameraPosTarget.z, hero.z + 5.8)
+            );
+            this.cameraLookTarget.set(hx * 0.65, 1.65, hero.z - 2.2);
+          }
         }
       }
     }
@@ -1854,6 +1882,16 @@ export class TVStage {
             setTimeout(() => {
               if (a.alive) this.playAnim(a, 'Idle', true);
             }, 950);
+            // Trigger dynamic cinematic Attacker -> Target battle camera during live combat!
+            if (!this.cutsceneMode && !this.manualCamera && this.latestState?.phase === 'combat') {
+              this.battleCam = {
+                attackerId: a.id,
+                targetId: t && t !== a ? t.id : undefined,
+                elapsed: 0,
+                switchAt: 0.72,
+                endAt: 2.35
+              };
+            }
           }
           break;
         }
@@ -2014,6 +2052,9 @@ export class TVStage {
           const target = cue.targetId ? this.actors.get(cue.targetId) : undefined;
           if (target && cue.value) {
             this.spawnFloatingText(target.root.position, cue.value, cue.color || '#fbbf24');
+            if (/CRIT|DOWNED/i.test(cue.value)) {
+              this.camShake = Math.max(this.camShake, 0.24);
+            }
           }
           break;
         }
@@ -2216,12 +2257,46 @@ export class TVStage {
       this.currentLookAt.copy(this.controls.target);
     } else {
       this.controls.enabled = true;
-      const swayX = Math.sin(t * 0.22) * 0.65;
-      this.camera.position.lerp(
-        new THREE.Vector3(this.cameraPosTarget.x + swayX, this.cameraPosTarget.y, this.cameraPosTarget.z),
-        Math.min(1, dt * this.cameraLerpSpeed)
-      );
-      this.currentLookAt.lerp(this.cameraLookTarget, Math.min(1, dt * (this.cameraLerpSpeed + 0.5)));
+      let desiredPos = new THREE.Vector3(this.cameraPosTarget.x + Math.sin(t * 0.22) * 0.65, this.cameraPosTarget.y, this.cameraPosTarget.z);
+      let desiredLook = this.cameraLookTarget.clone();
+      let lerpSpd = this.cameraLerpSpeed;
+
+      // Dynamic Battle Camera: Zoom to Attacker on windup -> Swoop to Target on impact!
+      if (this.battleCam) {
+        this.battleCam.elapsed += dt;
+        if (this.battleCam.elapsed >= this.battleCam.endAt) {
+          this.battleCam = null;
+        } else {
+          const focusId =
+            this.battleCam.elapsed >= this.battleCam.switchAt && this.battleCam.targetId
+              ? this.battleCam.targetId
+              : this.battleCam.attackerId;
+          const focusActor = this.actors.get(focusId);
+          if (focusActor) {
+            const p = focusActor.root.position;
+            const isHero = focusActor.kind === 'player';
+            const sideOffset = p.x >= 0 ? (isHero ? 2.5 : -2.6) : (isHero ? -2.5 : 2.6);
+            const camX = Math.max(-8.2, Math.min(8.2, p.x * 0.72 + sideOffset));
+            const camY = p.y + (isHero ? 3.2 : 3.3);
+            const camZ = Math.max(1.2, Math.min(10.2, p.z + (isHero ? 4.8 : 5.6)));
+            desiredPos.set(camX, camY, camZ);
+            desiredLook.set(p.x, p.y + (focusActor.height > 2.6 ? 2.0 : 1.55), p.z);
+            lerpSpd = 4.4;
+          }
+        }
+      }
+
+      // Subtle decaying screen shake on Crits & Boss/Downed impacts!
+      if (this.camShake > 0.004) {
+        desiredPos.x += (Math.random() - 0.5) * this.camShake * 2.0;
+        desiredPos.y += (Math.random() - 0.5) * this.camShake * 1.4;
+        this.camShake *= Math.max(0, 1 - dt * 7.5);
+      } else {
+        this.camShake = 0;
+      }
+
+      this.camera.position.lerp(desiredPos, Math.min(1, dt * lerpSpd));
+      this.currentLookAt.lerp(desiredLook, Math.min(1, dt * (lerpSpd + 0.8)));
       this.camera.lookAt(this.currentLookAt);
       this.controls.target.copy(this.currentLookAt);
     }

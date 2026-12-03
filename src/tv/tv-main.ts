@@ -70,6 +70,8 @@ class TVApp {
   private rollDieNum = document.getElementById('roll-die-num')!;
   private rollHeadline = document.getElementById('roll-headline')!;
   private rollDetail = document.getElementById('roll-detail')!;
+  private battleActionBanner = document.getElementById('battle-action-banner');
+  private battleBannerTimer: number | null = null;
   private llmSelect = document.getElementById('lobby-llm-select') as HTMLSelectElement | null;
   private llmLocalGroup = document.getElementById('llm-group-local') as HTMLOptGroupElement | null;
   private llmStatusEl = document.getElementById('lobby-llm-status');
@@ -401,6 +403,17 @@ class TVApp {
             this.musicOverrideMood = cue.value as MusicMood;
             this.soundscape.setMood(this.musicOverrideMood);
             this.updateMusicButton();
+          } else if (cue.type === 'actor.attack' && cue.value && this.battleActionBanner) {
+            this.battleActionBanner.textContent = cue.value;
+            this.battleActionBanner.classList.remove('hidden', 'enemy', 'heal');
+            if (cue.color === '#ef4444') this.battleActionBanner.classList.add('enemy');
+            else if (cue.color === '#4ade80') this.battleActionBanner.classList.add('heal');
+            // Re-trigger snappy pop animation
+            void this.battleActionBanner.offsetWidth;
+            if (this.battleBannerTimer) window.clearTimeout(this.battleBannerTimer);
+            this.battleBannerTimer = window.setTimeout(() => {
+              this.battleActionBanner?.classList.add('hidden');
+            }, 2300);
           } else if (cue.type === 'travel.start') {
             this.inTravelMontage = true;
             this.soundscape.setMood(this.musicOverrideMood || 'travel');
