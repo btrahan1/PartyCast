@@ -16,7 +16,7 @@ export type BotBrainMode = 'tactical' | 'qwen';
 
 export type AdventureLength = 'short' | 'medium' | 'long';
 
-export type PromoId = 'overview' | 'horde';
+export type PromoId = 'overview' | 'horde' | 'holiday_birthday';
 
 export interface HeroCareerStats {
   kills: number;

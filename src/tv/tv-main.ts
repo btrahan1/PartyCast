@@ -191,7 +191,7 @@ class TVApp {
       const val = this.llmSelect?.value || '';
       void this.handleLlmSelectionChange(val);
     });
-    const launchPromo = (promoId: 'overview' | 'horde') => {
+    const launchPromo = (promoId: 'overview' | 'horde' | 'holiday_birthday') => {
       this.forceShowQr = false;
       this.partyOverlay.classList.add('hidden');
       this.chronicleOverlay.classList.add('hidden');
@@ -200,11 +200,11 @@ class TVApp {
     const bindPromoSelect = (elId: string) => {
       const sel = document.getElementById(elId) as HTMLSelectElement | null;
       sel?.addEventListener('change', () => {
-        const val = sel.value as 'overview' | 'horde' | '';
-        if (val === 'overview' || val === 'horde') {
+        const val = sel.value as 'overview' | 'horde' | 'holiday_birthday' | '';
+        if (val === 'overview' || val === 'horde' || val === 'holiday_birthday') {
           launchPromo(val);
         }
-        sel.value = ''; // Reset back to "📺 Promos ▾" so you can replay the same one anytime!
+        sel.value = ''; // Reset back to "📺 Promos & Skits ▾" so you can replay anytime!
       });
     };
     bindPromoSelect('tv-promo-select');

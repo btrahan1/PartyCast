@@ -18,7 +18,12 @@ const VOICE_PRESETS: Record<string, { voice: string; pitch: string; rate: string
   baritone: { voice: 'en-US-SteffanNeural', pitch: '-16Hz', rate: '-10%' },
   british: { voice: 'en-GB-RyanNeural', pitch: '-12Hz', rate: '-7%' },
   villain: { voice: 'en-US-GuyNeural', pitch: '-18Hz', rate: '-10%' },
-  innkeeper: { voice: 'en-GB-ThomasNeural', pitch: '-4Hz', rate: '+2%' }
+  innkeeper: { voice: 'en-GB-ThomasNeural', pitch: '-4Hz', rate: '+2%' },
+  hero_knight: { voice: 'en-GB-RyanNeural', pitch: '-4Hz', rate: '+0%' },
+  hero_mage: { voice: 'en-US-AriaNeural', pitch: '+4Hz', rate: '+2%' },
+  hero_bard: { voice: 'en-US-AndrewNeural', pitch: '+2Hz', rate: '+4%' },
+  hero_barbarian: { voice: 'en-US-GuyNeural', pitch: '-10Hz', rate: '-2%' },
+  hero_paladin: { voice: 'en-GB-SoniaNeural', pitch: '+2Hz', rate: '+0%' }
 };
 import { HERO_CLASSES } from '../src/shared/classes';
 import { applyXpToPlayer, xpRequiredForNextLevel } from '../src/shared/progression';
@@ -565,6 +570,8 @@ class PartyCastGame {
       case 'host.play_promo':
         if (msg.promoId === 'horde') {
           this.playHordePromoCommercial();
+        } else if (msg.promoId === 'holiday_birthday') {
+          this.playHolidayBirthdaySkit();
         } else {
           this.playPromoCommercial();
         }
@@ -1616,6 +1623,209 @@ class PartyCastGame {
     });
 
     this.runAfterTvSpeech(() => playBeat2Heroes(), 350);
+  }
+
+  private playHolidayBirthdaySkit(): void {
+    this.clearAllTimers();
+    this.clearModals();
+    this.pendingTravelSceneIdx = null;
+    const myCutscene = ++this.cutsceneId;
+    this.cutsceneActive = true;
+
+    // Non-destructive backup so playing the Holiday Greeting Skit never disrupts a game!
+    if (!this.promoBackup) {
+      this.promoBackup = {
+        cartridge: JSON.parse(JSON.stringify(this.activeCartridge)),
+        state: JSON.parse(JSON.stringify(this.state))
+      };
+    }
+
+    const cartWinter = this.loader.getCartridgeClone('winterkeep-star', 'short');
+
+    const castDefs: Array<{ id: string; name: string; classId: HeroClassId; x: number; z: number }> = [
+      { id: 'hol_gareth', name: 'Sir Gareth', classId: 'knight', x: -4.4, z: 3.6 },
+      { id: 'hol_lyra', name: 'Lyra Frost', classId: 'mage', x: -2.2, z: 3.2 },
+      { id: 'hol_bard', name: 'Barnaby the Bard', classId: 'bard', x: 0.0, z: 3.0 },
+      { id: 'hol_clara', name: 'Sister Clara', classId: 'paladin', x: 2.2, z: 3.2 },
+      { id: 'hol_bjorn', name: 'Bjorn Axe', classId: 'barbarian', x: 4.4, z: 3.6 }
+    ];
+
+    const castPlayers: PlayerState[] = castDefs.map((d) => {
+      const spec = HERO_CLASSES[d.classId];
+      return {
+        id: d.id,
+        name: d.name,
+        classId: d.classId,
+        hp: spec.baseHp,
+        maxHp: spec.baseHp,
+        mana: spec.baseMana,
+        maxMana: spec.baseMana,
+        ac: spec.ac,
+        bonusDamage: 3,
+        attackBonus: 2,
+        purchasedUpgrades: [],
+        level: 60,
+        xp: 0,
+        xpToNext: 999,
+        gold: 600,
+        potions: 3,
+        shielded: false,
+        connected: true,
+        isBot: true,
+        x: d.x,
+        z: d.z,
+        titles: [],
+        careerStats: emptyCareerStats()
+      };
+    });
+
+    this.activeCartridge = cartWinter;
+    this.state.activeCampaignId = cartWinter.id;
+    this.state.sceneIndex = 0;
+    this.state.totalScenes = cartWinter.scenes.length;
+    this.state.scene = cartWinter.scenes[0];
+    this.state.phase = 'explore';
+    this.state.players = castPlayers;
+    this.state.enemies = [];
+
+    // BEAT 6: Grand Finale Fireworks, Full-Party Orbit & Holiday Toast (Sister Clara)
+    const playBeat6Finale = () => {
+      if (this.cutsceneId !== myCutscene) return;
+      this.broadcastCues([
+        { type: 'music.mood', value: 'victory' },
+        { type: 'cutscene.title', value: '🎄 MERRY CHRISTMAS TO ALL! 🎄', title: '🎂 HAPPY 60TH BIRTHDAY, BART! 🎉' },
+        {
+          type: 'camera.orbit',
+          lookX: 0,
+          lookY: 1.8,
+          lookZ: 3.3,
+          y: 3.4,
+          radius: 7.4,
+          startAngle: Math.PI - 0.85,
+          endAngle: Math.PI + 0.85,
+          duration: 10.0
+        },
+        { type: 'actor.cheer' },
+        { type: 'fx.heal', targetId: 'hol_gareth', color: '#fbbf24' },
+        { type: 'fx.heal', targetId: 'hol_lyra', color: '#38bdf8' },
+        { type: 'fx.heal', targetId: 'hol_bard', color: '#4ade80' },
+        { type: 'fx.heal', targetId: 'hol_clara', color: '#f472b6' },
+        { type: 'fx.heal', targetId: 'hol_bjorn', color: '#f97316' },
+        { type: 'sfx.play', sfx: 'heal_impact' }
+      ]);
+      this.schedulePromoTimer(2600, myCutscene, () => {
+        this.broadcastCues([
+          { type: 'actor.cheer' },
+          { type: 'fx.heal', targetId: 'hol_bard', color: '#fde047' },
+          { type: 'fx.heal', targetId: 'hol_clara', color: '#38bdf8' },
+          { type: 'sfx.play', sfx: 'buff_apply' }
+        ]);
+      });
+      this.addLog(
+        'Sister Clara',
+        'From all of us here in Winterkeep — to Bart, Mihwa, Teddy, Anna, Dylan, Chris, and Joshua — Merry Christmas, Happy Sixtieth Birthday Bart, and let the holiday adventures begin!',
+        'dm'
+      );
+      this.broadcastState();
+
+      this.runAfterTvSpeech(() => {
+        if (this.cutsceneId !== myCutscene) return;
+        this.cutsceneActive = false;
+        this.endPromoAndRestore();
+      }, 1800);
+    };
+
+    // BEAT 5: Bjorn Axe's Big 60th Birthday Toast!
+    const playBeat5Bjorn = () => {
+      if (this.cutsceneId !== myCutscene) return;
+      this.broadcastCues([
+        { type: 'camera.move', x: 5.6, y: 2.8, z: 7.4, lookX: 4.2, lookY: 1.7, lookZ: 3.5, speed: 1.6 },
+        { type: 'actor.attack', actorId: 'hol_bjorn', anim: '2H_Melee_Attack_Spin' },
+        { type: 'fx.heal', targetId: 'hol_bjorn', color: '#f97316' },
+        { type: 'sfx.play', sfx: 'cast_fire' },
+        { type: 'cutscene.title', value: 'LEVEL 60 ACHIEVED!', title: '🔥 A BARBARIAN BIRTHDAY TOAST! 🔥' }
+      ]);
+      this.addLog(
+        'Bjorn Axe',
+        "Sixty years of adventure calls for a mighty barbarian toast! Bart, we couldn't fit sixty candles on the cake without setting the tavern roof on fire — so let's light up the sky instead!",
+        'dm'
+      );
+      this.broadcastState();
+      this.runAfterTvSpeech(() => playBeat6Finale(), 600);
+    };
+
+    // BEAT 4: Barnaby the Bard Welcomes Uncle Chris & Joshua!
+    const playBeat4Bard = () => {
+      if (this.cutsceneId !== myCutscene) return;
+      this.broadcastCues([
+        { type: 'camera.move', x: 0.4, y: 2.7, z: 6.8, lookX: 0.0, lookY: 1.7, lookZ: 3.0, speed: 1.6 },
+        { type: 'actor.cheer', actorId: 'hol_bard' },
+        { type: 'fx.heal', targetId: 'hol_bard', color: '#4ade80' },
+        { type: 'sfx.play', sfx: 'buff_apply' },
+        { type: 'cutscene.title', value: 'WELCOME TO THE FEAST!', title: '🎶 CHEERS TO CHRIS & JOSHUA! 🍻' }
+      ]);
+      this.addLog(
+        'Barnaby the Bard',
+        "Raise your tankards and strike up the lute for Teddy's Uncle Chris, and Chris's friend, Joshua! Welcome to the party — may your dice roll nothing but natural twenties all weekend long!",
+        'dm'
+      );
+      this.broadcastState();
+      this.runAfterTvSpeech(() => playBeat5Bjorn(), 600);
+    };
+
+    // BEAT 3: Lyra Frost Welcomes Teddy, Anna & Dylan!
+    const playBeat3Lyra = () => {
+      if (this.cutsceneId !== myCutscene) return;
+      this.broadcastCues([
+        { type: 'camera.move', x: -3.2, y: 2.7, z: 7.0, lookX: -2.2, lookY: 1.7, lookZ: 3.2, speed: 1.6 },
+        { type: 'actor.attack', actorId: 'hol_lyra', anim: 'Spellcast_Shoot' },
+        { type: 'fx.heal', targetId: 'hol_lyra', color: '#38bdf8' },
+        { type: 'sfx.play', sfx: 'cast_frost' },
+        { type: 'cutscene.title', value: 'WINTER MAGIC & DRAGONS!', title: '❄️ WELCOME TEDDY, ANNA & DYLAN! 🦖' }
+      ]);
+      this.addLog(
+        'Lyra Frost',
+        "And a magical Merry Christmas to our bravest young adventurer, Teddy — along with Teddy's mom, Anna, and Teddy's dad, Dylan! Teddy, I saved the biggest dragons and dinosaurs just for you!",
+        'dm'
+      );
+      this.broadcastState();
+      this.runAfterTvSpeech(() => playBeat4Bard(), 600);
+    };
+
+    // BEAT 2: Sir Gareth Welcomes Bart (60th Birthday!) & Mihwa!
+    const playBeat2Gareth = () => {
+      if (this.cutsceneId !== myCutscene) return;
+      this.broadcastCues([
+        { type: 'camera.move', x: -5.6, y: 2.8, z: 7.4, lookX: -4.2, lookY: 1.7, lookZ: 3.5, speed: 1.6 },
+        { type: 'actor.cheer', actorId: 'hol_gareth' },
+        { type: 'fx.heal', targetId: 'hol_gareth', color: '#fbbf24' },
+        { type: 'sfx.play', sfx: 'heal_impact' },
+        { type: 'cutscene.title', value: 'A ROYAL SALUTE!', title: '🎂 HAPPY 60TH BART & WELCOME MIHWA! 👑' }
+      ]);
+      this.addLog(
+        'Sir Gareth',
+        'Hear ye, hear ye! Welcome to our grand holiday feast! First, a royal salute to the birthday boy himself, Bart, turning sixty — and to his wonderful wife, Mihwa! Level sixty looks legendary on you, Bart!',
+        'dm'
+      );
+      this.broadcastState();
+      this.runAfterTvSpeech(() => playBeat3Lyra(), 600);
+    };
+
+    // BEAT 1: Snowy Winterkeep Establishing Sweep (Dungeon Master)
+    this.broadcastCues([
+      { type: 'cutscene.start', value: '🎄 A WINTERKEEP HOLIDAY CELEBRATION 🎄', title: '🎂 HAPPY 60TH BIRTHDAY, BART! 🎄' },
+      { type: 'music.mood', value: 'tavern' },
+      { type: 'camera.move', x: -9.5, y: 9.5, z: 12.5, lookX: 0, lookY: 1.8, lookZ: 1.5, speed: 0.85 },
+      { type: 'sfx.play', sfx: 'buff_apply' }
+    ]);
+    this.addLog(
+      'Dungeon Master',
+      'Snow falls softly over Winterkeep tonight, and the heroes of the realm have gathered around the crackling hearth for the greatest holiday celebration of the year!',
+      'dm'
+    );
+    this.broadcastState();
+
+    this.runAfterTvSpeech(() => playBeat2Gareth(), 600);
   }
 
   private playHordePromoCommercial(): void {
@@ -3465,9 +3675,10 @@ async function main() {
         return;
       }
 
-      // Clean emoji/symbols so the neural narrator speaks smoothly
+      // Clean emoji/symbols & apply phonetic overrides so the neural narrator pronounces every family name warmly!
       const spokenText = rawText
         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+        .replace(/\bMihwa\b/gi, 'Mee-wah')
         .replace(/\s+/g, ' ')
         .trim();
 
@@ -3475,6 +3686,16 @@ async function main() {
       let presetKey = String(req.body?.preset || 'sage');
       if (speaker.includes('malakor') || speaker.includes('vaelor') || speaker.includes('lich') || speaker.includes('lord') || speaker.includes('boss') || speaker.includes('snarltooth') || speaker.includes('krag') || speaker.includes('warchief') || speaker.includes('baron') || speaker.includes('phantom') || speaker.includes('demon') || speaker.includes('oracle') || speaker.includes('statue') || speaker.includes('sphinx')) {
         presetKey = 'villain';
+      } else if (speaker.includes('gareth')) {
+        presetKey = 'hero_knight';
+      } else if (speaker.includes('lyra')) {
+        presetKey = 'hero_mage';
+      } else if (speaker.includes('clara')) {
+        presetKey = 'hero_paladin';
+      } else if (speaker.includes('bjorn')) {
+        presetKey = 'hero_barbarian';
+      } else if (speaker.includes('bard')) {
+        presetKey = 'hero_bard';
       } else if (speaker.includes('barnaby') || speaker.includes('torin') || speaker.includes('barkeep') || speaker.includes('rowan') || speaker.includes('maren') || speaker.includes('innkeeper') || speaker.includes('merchant') || speaker.includes('peddler') || speaker.includes('quartermaster')) {
         presetKey = 'innkeeper';
       }

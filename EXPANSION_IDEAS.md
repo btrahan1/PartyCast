@@ -8,7 +8,7 @@
 ## 🎄 Priority Polish (Before Dec 19th Family Arrival)
 
 - [ ] **🎙️ Living-Room Voice Commands (Push-to-Talk DM):** Tap a mic button on any phone to speak directly to the AI Dungeon Master (e.g. *"I search behind the throne!"* or *"I try to bribe the goblin with 10 gold"*).
-- [ ] **🎂 Secret 60th Birthday / Family Welcome 3D Skit:** A surprise custom 3D voiced cutscene in the `Promos / Skits` menu to kick off the Dec 19th weekend with a laugh.
+- [x] **🎂 Secret 60th Birthday / Family Welcome 3D Skit:** A surprise custom 3D voiced cutscene in the `Promos & Skits` menu welcoming Bart (turning 60!), Mihwa, Teddy, Anna, Dylan, Chris, and Joshua.
 - [ ] **🎄 Kenney Holiday Kit Props:** Download CC0 Christmas trees, snowmen, candy canes, sleighs, and wrapped gifts to deck out the Winterkeep Tavern & snowy trails.
 - [ ] **🧪 4–5 Phone Couch-Coop Dress Rehearsal:** Full end-to-end test on real phones over LAN Wi-Fi + Chromecast to the living room TV (audio ducking, QR join, combat pace, save/resume).
 
