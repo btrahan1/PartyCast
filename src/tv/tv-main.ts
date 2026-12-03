@@ -2,6 +2,7 @@ import { HERO_CLASSES } from '../shared/classes';
 import type { ClientMessage, GameState, ServerMessage } from '../shared/types';
 import { TVStage } from './tv-stage';
 import { TVSoundscape, type MusicMood } from './tv-audio';
+import { TurnPortraitStage } from './turn-portrait';
 
 class TVApp {
   private ws!: WebSocket;
@@ -82,6 +83,7 @@ class TVApp {
   private atcMpFill = document.getElementById('atc-mp-fill');
   private atcPrompt = document.getElementById('atc-prompt');
   private lastActiveTurnKey = '';
+  private turnPortrait: TurnPortraitStage | null = null;
   private llmSelect = document.getElementById('lobby-llm-select') as HTMLSelectElement | null;
   private llmLocalGroup = document.getElementById('llm-group-local') as HTMLOptGroupElement | null;
   private llmStatusEl = document.getElementById('lobby-llm-status');
@@ -108,6 +110,9 @@ class TVApp {
         this.send({ type: 'host.trigger_poi', poiId });
       }
     );
+    if (this.atcAvatar) {
+      this.turnPortrait = new TurnPortraitStage(this.atcAvatar);
+    }
     resetCamBtn?.addEventListener('click', () => this.stage.resetCamera());
     window.addEventListener('keydown', (e) => {
       if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
@@ -687,11 +692,18 @@ class TVApp {
             this.activeTurnCard.classList.remove('hidden', 'enemy-turn');
             this.activeTurnCard.style.borderColor = spec.accentColor;
             if (this.atcAvatar) {
-              this.atcAvatar.textContent = spec.icon;
               this.atcAvatar.style.borderColor = spec.accentColor;
             }
+            this.turnPortrait?.setActive(true);
+            void this.turnPortrait?.showSubject({
+              key: `hero:${p.classId}`,
+              modelUrl: spec.modelUrl,
+              weaponUrl: spec.weaponUrl,
+              shieldUrl: spec.shieldUrl,
+              accentColor: spec.accentColor
+            });
             if (this.atcKicker) this.atcKicker.textContent = `⚡ HERO TURN • ROUND ${state.roundNumber}`;
-            if (this.atcName) this.atcName.textContent = p.name;
+            if (this.atcName) this.atcName.textContent = `${spec.icon} ${p.name}`;
             if (this.atcSub) this.atcSub.textContent = `${spec.name} • Lv.${p.level || 1} • ❤️ ${p.hp}/${p.maxHp}`;
             if (this.atcHpFill) this.atcHpFill.style.width = `${Math.max(0, Math.min(100, (p.hp / Math.max(1, p.maxHp)) * 100))}%`;
             if (this.atcMpWrap) this.atcMpWrap.style.display = 'block';
@@ -715,11 +727,18 @@ class TVApp {
             this.activeTurnCard.classList.add('enemy-turn');
             this.activeTurnCard.style.borderColor = '';
             if (this.atcAvatar) {
-              this.atcAvatar.textContent = e.isBoss ? '👑' : '👹';
               this.atcAvatar.style.borderColor = '';
             }
+            this.turnPortrait?.setActive(true);
+            void this.turnPortrait?.showSubject({
+              key: `enemy:${e.modelUrl}`,
+              modelUrl: e.modelUrl,
+              weaponUrl: e.weaponUrl,
+              shieldUrl: e.shieldUrl,
+              accentColor: e.isBoss ? '#c084fc' : '#ef4444'
+            });
             if (this.atcKicker) this.atcKicker.textContent = e.isBoss ? `👑 BOSS TURN • ROUND ${state.roundNumber}` : `👹 ENEMY TURN • ROUND ${state.roundNumber}`;
-            if (this.atcName) this.atcName.textContent = e.name;
+            if (this.atcName) this.atcName.textContent = `${e.isBoss ? '👑 ' : '👹 '}${e.name}`;
             if (this.atcSub) this.atcSub.textContent = `AC ${e.ac} • ❤️ ${e.hp}/${e.maxHp}`;
             if (this.atcHpFill) this.atcHpFill.style.width = `${Math.max(0, Math.min(100, (e.hp / Math.max(1, e.maxHp)) * 100))}%`;
             if (this.atcMpWrap) this.atcMpWrap.style.display = 'none';
@@ -734,6 +753,7 @@ class TVApp {
         }
       } else {
         this.activeTurnCard.classList.add('hidden');
+        this.turnPortrait?.setActive(false);
         this.lastActiveTurnKey = '';
       }
     }
