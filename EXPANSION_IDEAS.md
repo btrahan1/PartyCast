@@ -50,8 +50,8 @@
   Makes torches, lava, fireballs, healing auras, portal runes, and neon cyberpunk signs softly glow on the big TV.
 - [ ] **⚡ Dramatic Spell VFX & Camera Juice:**  
   Sky-to-ground lightning bolts, glowing rotating ground runes under casters, floating damage/crit arcs, and subtle camera screen-shake on Nat 20s and boss slams.
-- [ ] **🎲 Live 3D Tumbling d20 Die:**  
-  A chunky physical 3D d20 that rolls across the TV stage for big skill checks, riddles, and clutch boss attacks.
+- [x] **🎲 Live 3D Tumbling d20 Die:**  
+  A chunky physical 3D d20 that bounces, tumbles, and lands face-up with the exact rolled number (`1–20`) across the TV stage!
 
 ---
 

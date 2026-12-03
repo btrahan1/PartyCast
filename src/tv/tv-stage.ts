@@ -5,6 +5,7 @@ import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.j
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { HERO_CLASSES } from '../shared/classes';
 import type { DirectorCue, EnemyState, GameState, PlayerState, PointOfInterest, SceneConfig, StageLayout, TravelStyle } from '../shared/types';
+import { Dice3DRoller, type D20RollStyle } from './dice-roller';
 
 interface LoadedGlb {
   scene: THREE.Group;
@@ -66,6 +67,7 @@ export class TVStage {
   private actorsGroup = new THREE.Group();
   private fxGroup = new THREE.Group();
   private poiGroup = new THREE.Group();
+  private diceRoller = new Dice3DRoller();
   private travelState: {
     style: TravelStyle;
     actorsMode: 'players' | 'enemies';
@@ -210,7 +212,8 @@ export class TVStage {
     // Disable right-click context menu on canvas so right-drag pan feels seamless
     this.renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
-    this.scene.add(this.envGroup, this.travelGroup, this.actorsGroup, this.poiGroup, this.fxGroup);
+    this.camera.add(this.diceRoller.root);
+    this.scene.add(this.camera, this.envGroup, this.travelGroup, this.actorsGroup, this.poiGroup, this.fxGroup);
     this.setupLighting();
     this.createSnowParticles();
 
@@ -525,6 +528,10 @@ export class TVStage {
     this.manualCamera = false;
     this.focusAnim.active = false;
     this.onManualCamChange?.(false);
+  }
+
+  public rollD20(value: number, style: D20RollStyle): void {
+    this.diceRoller.roll(value, style);
   }
 
   private resolveStageLayout(cfg: SceneConfig, isFinalScene: boolean): StageLayout {
@@ -2368,6 +2375,7 @@ export class TVStage {
       attr.needsUpdate = true;
     }
 
+    this.diceRoller.update(dt);
     this.updateOverlays();
     this.renderer.render(this.scene, this.camera);
   }

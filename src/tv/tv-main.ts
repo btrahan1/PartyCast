@@ -829,6 +829,9 @@ class TVApp {
     if (state.lastRoll && state.lastRoll.timestamp !== this.lastRollTimestamp) {
       this.lastRollTimestamp = state.lastRoll.timestamp;
       const r = state.lastRoll;
+      if (!r.healed && r.d20 >= 1 && r.d20 <= 20) {
+        this.stage.rollD20(r.d20, { isCrit: r.isCrit, isFumble: r.isFumble, success: r.success });
+      }
       this.rollDieNum.textContent = r.healed ? `+${r.healed}` : String(r.d20);
       const isCheck = r.label.toLowerCase().includes('check') || r.label.toLowerCase().includes('improvise');
       this.rollHeadline.textContent = r.healed
