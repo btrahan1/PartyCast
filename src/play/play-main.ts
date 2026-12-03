@@ -15,6 +15,14 @@ class PhonePartyApp {
   private autoBot = false;
   private autoBotFiredKey = '';
   private lastRiddleRenderKey = '';
+  private queuedAction: {
+    abilityId: string;
+    abilityName: string;
+    targetId?: string;
+    targetName?: string;
+  } | null = null;
+  private queueNotice = '';
+  private lastQueuedFireKey = '';
 
   // DOM
   private viewJoin = document.getElementById('view-join')!;
@@ -126,7 +134,19 @@ class PhonePartyApp {
       this.send({ type: 'player.use_potion', playerId: this.playerId });
     });
 
+    document.getElementById('btn-toggle-autoplay')?.addEventListener('click', () => {
+      const me = this.latestState?.players.find((p) => p.id === this.playerId);
+      const nextEnabled = !me?.autoPlay;
+      if (nextEnabled) {
+        this.queuedAction = null;
+        this.queueNotice = '';
+      }
+      this.send({ type: 'player.set_autoplay', playerId: this.playerId, enabled: nextEnabled });
+    });
+
     document.getElementById('btn-leave-party')?.addEventListener('click', () => {
+      this.queuedAction = null;
+      this.queueNotice = '';
       this.send({ type: 'player.leave', playerId: this.playerId });
     });
 
@@ -217,6 +237,28 @@ class PhonePartyApp {
       this.whisperText.textContent = me.secretWhisper;
     } else {
       this.whisperBanner.classList.add('hidden');
+    }
+
+    // Sync per-character Auto-Play header button
+    const autoBtn = document.getElementById('btn-toggle-autoplay') as HTMLButtonElement | null;
+    if (autoBtn) {
+      if (me.autoPlay) {
+        autoBtn.textContent = '🤖 AUTO';
+        autoBtn.style.background = 'linear-gradient(135deg, #0284c7, #4f46e5)';
+        autoBtn.style.borderColor = '#fde047';
+        autoBtn.style.color = '#ffffff';
+      } else {
+        autoBtn.textContent = '🤖 Auto';
+        autoBtn.style.background = '';
+        autoBtn.style.borderColor = '';
+        autoBtn.style.color = '';
+      }
+    }
+
+    if (state.phase !== 'combat') {
+      this.queuedAction = null;
+      this.queueNotice = '';
+      this.lastQueuedFireKey = '';
     }
 
     // Ensure valid selected ability
@@ -528,27 +570,100 @@ class PhonePartyApp {
     const current = state.turnOrder[state.activeTurnIndex];
     const isMyTurn = current?.kind === 'player' && current.id === me.id;
     const spec = HERO_CLASSES[me.classId];
+    const aliveEnemies = state.enemies.filter((e) => e.alive);
+
+    // If per-character Auto-Play is ON, AI controls combat turns automatically!
+    if (me.autoPlay) {
+      this.queuedAction = null;
+      this.queueNotice = '';
+      this.wasMyTurn = isMyTurn;
+      this.sheetBody.innerHTML = `
+        <div class="status-banner" style="border-color:#38bdf8; background:rgba(14,165,233,0.16);">
+          <h2 style="color:#7dd3fc;">🤖 AUTO-PLAY ACTIVE</h2>
+          <p>AI is controlling <strong>${me.name}</strong>! Round ${state.roundNumber} — acting: <strong>${current?.name || 'Combatant'}</strong>.</p>
+          <button type="button" id="btn-disable-autoplay" class="btn-secondary-phone" style="margin-top:10px;">🎮 Take Back Manual Control</button>
+        </div>
+        <div class="section-title">Active Enemies</div>
+        ${aliveEnemies.map((e) => `
+          <div class="ability-card">
+            <div>
+              <div class="ab-name">${e.isBoss ? '👑 ' : '💀 '}${e.name}</div>
+              <div class="ab-desc">AC ${e.ac}</div>
+            </div>
+            <div class="ab-cost" style="color:#f87171;">❤️ ${e.hp}/${e.maxHp}</div>
+          </div>
+        `).join('')}
+      `;
+      document.getElementById('btn-disable-autoplay')?.addEventListener('click', () => {
+        this.send({ type: 'player.set_autoplay', playerId: this.playerId, enabled: false });
+      });
+      return;
+    }
+
+    // Live-validate any pre-queued action: if target was defeated before our turn, cancel cleanly!
+    if (this.queuedAction) {
+      const q = this.queuedAction;
+      const qAb = spec.abilities.find((a) => a.id === q.abilityId);
+      const targetStillValid =
+        !qAb
+          ? false
+          : me.mana < qAb.manaCost
+            ? false
+            : qAb.targetType === 'enemy'
+              ? aliveEnemies.some((e) => e.id === q.targetId)
+              : qAb.targetType === 'ally'
+                ? state.players.some((p) => p.id === q.targetId)
+                : true;
+
+      if (!targetStillValid) {
+        this.queueNotice =
+          qAb && me.mana < qAb.manaCost
+            ? `⚠️ Not enough Mana for ${q.abilityName} — switched back to manual select!`
+            : `⚠️ ${q.targetName || 'Target'} is no longer available — switched back to manual select!`;
+        this.queuedAction = null;
+      }
+    }
+
+    // If it just became my turn AND we have a valid pre-queued action, fire it automatically!
+    if (isMyTurn && me.hp > 0 && this.queuedAction) {
+      const turnKey = `${state.roundNumber}:${state.activeTurnIndex}:${me.id}`;
+      if (this.lastQueuedFireKey !== turnKey) {
+        this.lastQueuedFireKey = turnKey;
+        const q = this.queuedAction;
+        this.queuedAction = null;
+        this.queueNotice = '';
+        this.wasMyTurn = true;
+        this.send({
+          type: 'player.combat_action',
+          playerId: this.playerId,
+          abilityId: q.abilityId,
+          targetId: q.targetId
+        });
+        this.sheetBody.innerHTML = `
+          <div class="status-banner my-turn">
+            <h2>⚡ FIRING QUEUED ACTION!</h2>
+            <p><strong>${q.abilityName}</strong>${q.targetName ? ` → <strong>${q.targetName}</strong>` : ''}</p>
+          </div>
+        `;
+        return;
+      }
+    }
 
     if (isMyTurn && !this.wasMyTurn) {
       if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
     }
     this.wasMyTurn = isMyTurn;
 
-    if (!isMyTurn) {
-      const downedBanner = me.hp <= 0
-        ? `<div class="status-banner" style="border-color:#ef4444; background:rgba(239,68,68,0.16);">
-             <h2 style="color:#fca5a5;">💀 YOU ARE DOWNED!</h2>
-             <p>Ask an ally for a heal—or tap your 🧪 Potion at the top right to get back in the fight!</p>
-           </div>`
-        : `<div class="status-banner">
-             <h2>⚔️ Round ${state.roundNumber} — Watch the TV!</h2>
-             <p>Currently acting: <strong>${current?.name || 'Combatant'}</strong></p>
-           </div>`;
-
+    // Downed hero screen while waiting for a heal or potion
+    if (!isMyTurn && me.hp <= 0) {
+      this.queuedAction = null;
       this.sheetBody.innerHTML = `
-        ${downedBanner}
+        <div class="status-banner" style="border-color:#ef4444; background:rgba(239,68,68,0.16);">
+          <h2 style="color:#fca5a5;">💀 YOU ARE DOWNED!</h2>
+          <p>Ask an ally for a heal—or tap your 🧪 Potion at the top right to get back in the fight!</p>
+        </div>
         <div class="section-title">Active Enemies</div>
-        ${state.enemies.filter((e) => e.alive).map((e) => `
+        ${aliveEnemies.map((e) => `
           <div class="ability-card">
             <div>
               <div class="ab-name">${e.isBoss ? '👑 ' : '💀 '}${e.name}</div>
@@ -561,20 +676,21 @@ class PhonePartyApp {
       return;
     }
 
-    // IT IS MY TURN!
+    // Shared Ability + Target Picker (used both for LIVE TURN and PRE-QUEUE while waiting!)
     const selectedAb = spec.abilities.find((a) => a.id === this.selectedAbilityId) || spec.abilities[0];
     if (me.mana < selectedAb.manaCost) {
       this.selectedAbilityId = spec.abilities[0].id;
     }
     const activeAb = spec.abilities.find((a) => a.id === this.selectedAbilityId) || spec.abilities[0];
 
-    const aliveEnemies = state.enemies.filter((e) => e.alive);
     let targetPickerHtml = '';
+    let resolvedTargetName = '';
 
     if (activeAb.targetType === 'enemy') {
       if (!aliveEnemies.some((e) => e.id === this.selectedTargetId)) {
         this.selectedTargetId = aliveEnemies[0]?.id || '';
       }
+      resolvedTargetName = aliveEnemies.find((e) => e.id === this.selectedTargetId)?.name || '';
       targetPickerHtml = `
         <div class="section-title">2. Pick Target</div>
         <div class="target-row">
@@ -589,6 +705,7 @@ class PhonePartyApp {
       if (!state.players.some((p) => p.id === this.selectedTargetId)) {
         this.selectedTargetId = state.players.slice().sort((a, b) => a.hp - b.hp)[0]?.id || me.id;
       }
+      resolvedTargetName = state.players.find((p) => p.id === this.selectedTargetId)?.name || '';
       targetPickerHtml = `
         <div class="section-title">2. Pick Ally to Heal</div>
         <div class="target-row">
@@ -601,11 +718,40 @@ class PhonePartyApp {
       `;
     }
 
+    const noticeHtml = this.queueNotice
+      ? `<div class="status-banner" style="border-color:#fbbf24; background:rgba(251,191,36,0.14); padding:10px 12px;">
+           <p style="color:#fde68a; font-weight:700;">${this.queueNotice}</p>
+         </div>`
+      : '';
+
+    const topBannerHtml = isMyTurn
+      ? `<div class="status-banner my-turn">
+           <h2>⚡ IT'S YOUR TURN, ${me.name.toUpperCase()}!</h2>
+           <p>Pick your attack or spell, then roll the d20!</p>
+         </div>`
+      : this.queuedAction
+        ? `<div class="status-banner" style="border-color:#38bdf8; background:rgba(14,165,233,0.18);">
+             <h2 style="color:#7dd3fc;">⚡ ACTION PRE-QUEUED!</h2>
+             <p><strong>${this.queuedAction.abilityName}</strong>${this.queuedAction.targetName ? ` → <strong>${this.queuedAction.targetName}</strong>` : ''} will fire automatically on your turn!</p>
+             <p style="font-size:0.74rem; color:#94a3b8; margin-top:4px;">Round ${state.roundNumber} • Acting now: <strong>${current?.name || 'Combatant'}</strong></p>
+             <button type="button" id="btn-cancel-queue" class="btn-secondary-phone" style="margin-top:8px;">✖ Cancel Queued Action</button>
+           </div>`
+        : `<div class="status-banner">
+             <h2>⚔️ Round ${state.roundNumber} — Plan Your Next Move!</h2>
+             <p>Acting now: <strong>${current?.name || 'Combatant'}</strong> — Pre-queue your spell & target below!</p>
+           </div>`;
+
+    const actionButtonHtml = isMyTurn
+      ? `<button type="button" id="btn-roll-d20" class="btn-big-gold" style="margin-top:6px;">
+           🎲 ROLL d20 — ${activeAb.name.toUpperCase()}!
+         </button>`
+      : `<button type="button" id="btn-queue-action" class="btn-big-gold" style="margin-top:6px; background:linear-gradient(135deg,#0284c7,#4f46e5); color:#fff;">
+           ⚡ PRE-QUEUE: ${activeAb.name.toUpperCase()}${resolvedTargetName ? ` → ${resolvedTargetName.toUpperCase()}` : ''}
+         </button>`;
+
     this.sheetBody.innerHTML = `
-      <div class="status-banner my-turn">
-        <h2>⚡ IT'S YOUR TURN, ${me.name.toUpperCase()}!</h2>
-        <p>Pick your attack or spell, then roll the d20!</p>
-      </div>
+      ${topBannerHtml}
+      ${noticeHtml}
       <div class="section-title">1. Choose Ability</div>
       ${spec.abilities.map((a) => `
         <button type="button" class="ability-card ${a.id === activeAb.id ? 'selected' : ''} ${me.mana < a.manaCost ? 'disabled' : ''}" data-ab="${a.id}">
@@ -617,14 +763,13 @@ class PhonePartyApp {
         </button>
       `).join('')}
       ${targetPickerHtml}
-      <button type="button" id="btn-roll-d20" class="btn-big-gold" style="margin-top:6px;">
-        🎲 ROLL d20 — ${activeAb.name.toUpperCase()}!
-      </button>
+      ${actionButtonHtml}
     `;
 
     this.sheetBody.querySelectorAll('.ability-card').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.selectedAbilityId = (btn as HTMLElement).dataset.ab || activeAb.id;
+        this.queueNotice = '';
         this.renderCombat(state, me);
       });
     });
@@ -632,17 +777,37 @@ class PhonePartyApp {
     this.sheetBody.querySelectorAll('.target-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.selectedTargetId = (btn as HTMLElement).dataset.target || '';
+        this.queueNotice = '';
         this.renderCombat(state, me);
       });
     });
 
     document.getElementById('btn-roll-d20')?.addEventListener('click', () => {
+      this.queuedAction = null;
+      this.queueNotice = '';
       this.send({
         type: 'player.combat_action',
         playerId: this.playerId,
         abilityId: activeAb.id,
         targetId: this.selectedTargetId || undefined
       });
+    });
+
+    document.getElementById('btn-queue-action')?.addEventListener('click', () => {
+      this.queueNotice = '';
+      this.queuedAction = {
+        abilityId: activeAb.id,
+        abilityName: `${activeAb.icon} ${activeAb.name}`,
+        targetId: activeAb.targetType === 'enemy' || activeAb.targetType === 'ally' ? this.selectedTargetId : undefined,
+        targetName: resolvedTargetName || undefined
+      };
+      this.renderCombat(state, me);
+    });
+
+    document.getElementById('btn-cancel-queue')?.addEventListener('click', () => {
+      this.queuedAction = null;
+      this.queueNotice = '';
+      this.renderCombat(state, me);
     });
   }
 

@@ -468,6 +468,10 @@ class PartyCastGame {
         this.handlePlayerLeave(msg.playerId);
         break;
 
+      case 'player.set_autoplay':
+        this.handleSetAutoPlay(msg.playerId, !!msg.enabled);
+        break;
+
       case 'host.clear_party':
         this.clearPartyAndReset();
         break;
@@ -839,6 +843,36 @@ class PartyCastGame {
     }
     this.addLog('Dungeon Master', `${removed.name} stepped away from the table to switch heroes.`, 'system');
     this.broadcastState();
+  }
+
+  private handleSetAutoPlay(playerId: string, enabled: boolean): void {
+    const player = this.state.players.find((p) => p.id === playerId);
+    if (!player) return;
+    player.autoPlay = enabled;
+    this.addLog(
+      'Dungeon Master',
+      enabled
+        ? `🤖 ${player.name} switched to Auto-Play! The AI will control their turns until they take back over.`
+        : `🎮 ${player.name} turned Auto-Play OFF and resumed manual control!`,
+      'system'
+    );
+    this.broadcastState();
+
+    // If they just toggled Auto-Play ON during their own active combat turn, act immediately!
+    if (enabled && this.state.phase === 'combat') {
+      const current = this.state.turnOrder[this.state.activeTurnIndex];
+      if (current?.kind === 'player' && current.id === player.id) {
+        this.scheduleNextAutoTurnIfNeeded(700);
+      }
+    }
+    // If they have a pending skill check right now, roll it automatically!
+    if (enabled && this.state.pendingSkillCheck?.playerId === player.id) {
+      setTimeout(() => {
+        if (this.state.pendingSkillCheck?.playerId === player.id && player.autoPlay) {
+          void this.handlePendingSkillRoll(player.id);
+        }
+      }, 900);
+    }
   }
 
   private clearPartyAndReset(): void {
@@ -3095,7 +3129,8 @@ class PartyCastGame {
           : !!this.state.enemies.find((e) => e.id === entry.id)?.alive;
       if (valid) {
         if (entry.kind === 'enemy') return true;
-        return !!this.state.players.find((p) => p.id === entry.id)?.isBot;
+        const pl = this.state.players.find((p) => p.id === entry.id);
+        return !!(pl?.isBot || pl?.autoPlay);
       }
     }
     return false;
@@ -3134,7 +3169,7 @@ class PartyCastGame {
       this.enemyTurnTimer = setTimeout(() => this.executeEnemyTurn(current.id), delayMs);
     } else {
       const player = this.state.players.find((p) => p.id === current.id);
-      if (player?.isBot) {
+      if (player?.isBot || player?.autoPlay) {
         this.enemyTurnTimer = setTimeout(() => {
           this.executeBotTurn(player.id);
         }, delayMs);

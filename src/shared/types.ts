@@ -86,6 +86,7 @@ export interface PlayerState {
   shielded: boolean;
   connected: boolean;
   isBot: boolean;
+  autoPlay?: boolean;
   x: number;
   z: number;
   secretWhisper?: string;
@@ -508,6 +509,7 @@ export type ClientMessage =
   | { type: 'player.join'; playerId: string; name: string; classId: HeroClassId; isBot?: boolean; heroId?: string }
   | { type: 'player.claim_hero'; playerId: string; heroId: string }
   | { type: 'player.leave'; playerId: string }
+  | { type: 'player.set_autoplay'; playerId: string; enabled: boolean }
   | { type: 'player.vote_poi'; playerId: string; poiId: string }
   | { type: 'player.custom_action'; playerId: string; text: string }
   | { type: 'player.combat_action'; playerId: string; abilityId: string; targetId?: string; customText?: string }

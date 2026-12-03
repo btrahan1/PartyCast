@@ -1195,7 +1195,7 @@ export class TVStage {
 
       this.updateNameplate(
         p.id,
-        !isAlive ? `💀 ${p.name} (DOWN)` : `${spec.icon} ${p.name}`,
+        !isAlive ? `💀 ${p.name} (DOWN)` : `${spec.icon} ${p.name}${p.autoPlay ? ' 🤖' : ''}`,
         p.hp,
         p.maxHp,
         !isAlive ? '#ef4444' : spec.accentColor,
