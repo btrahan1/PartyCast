@@ -1,0 +1,450 @@
+{
+  "id": "great-sugarplum-heist",
+  "title": "The Great Sugarplum Heist",
+  "badge": "🍬 HOLIDAY COMEDY",
+  "tagline": "Team up with Snowball the Husky to stop the Yeti Confectioner and save Christmas in Frosting Square!",
+  "description": "Chaos in the Candy Kingdom! King Frostgum the Yeti Confectioner has swiped the Royal Gumdrop Crown and hijacked the Holiday Toy Train! Follow Snowball the Husky across Frosting Square and Peppermint Pier to save the Christmas feast!",
+  "recommendedVoice": "british",
+  "lobbyIntro": "Snowflakes and sugar sprinkles drift across Frosting Square while a toy train whistles in the distance. Scan the QR code on your phone to join the holiday rescue!",
+  "victoryText": "CHRISTMAS IN THE CANDY KINGDOM IS SAVED! King Frostgum tumbles into a giant pile of whipped cream, Snowball the Husky does a victory spin, and every hero receives a sled full of gold and holiday treats!",
+  "cutscene": {
+    "titleCard": "THE GREAT SUGARPLUM HEIST",
+    "beat1Narration": "In the sparkling village of Frosting Square, giant candy canes, gingerbread folk, and glowing Christmas trees stood ready for the grand holiday feast—until a very hungry visitor arrived.",
+    "cameo": {
+      "name": "King Frostgum",
+      "speakerVoice": "villain",
+      "modelUrl": "/models/creatures/yetialt.glb",
+      "x": 0,
+      "z": -4.6,
+      "facing": 0,
+      "height": 3.3,
+      "color": "#38bdf8",
+      "projectileFx": "frost",
+      "targetX": 0,
+      "targetZ": 1.2,
+      "speech": "Bwahaha! Every gumdrop, candy cane, and Christmas cookie in Frosting Square belongs to King Frostgum now! Catch me at the Gumdrop Throne if you can!"
+    },
+    "beat3NarrationTemplate": "Snowball the Husky barks heroically as frosting flies everywhere! Tonight, {partyList} must race through Frosting Square, cross Peppermint Pier, and reclaim the Royal Gumdrop Crown!"
+  },
+  "scenes": [
+    {
+      "id": "frosting_square",
+      "title": "Act I: Frosting Square",
+      "subtitle": "Decorated Christmas trees, gingerbread friends, wrapped presents, and a runaway toy train!",
+      "layout": "framed_wilds",
+      "biome": "candy",
+      "weather": "snow",
+      "groundColor": "#fbcfe8",
+      "fogColor": "#1e2948",
+      "ambientAudio": "/audio/sfx/amb_forest.mp3",
+      "props": [
+        { "id": "fs_tree1", "modelUrl": "/models/holiday/tree-decorated-snow.glb", "x": -7.8, "z": -6.2, "scale": 2.9 },
+        { "id": "fs_tree2", "modelUrl": "/models/holiday/tree-decorated-snow.glb", "x": 7.8, "z": -6.2, "scale": 2.9 },
+        { "id": "fs_tree3", "modelUrl": "/models/holiday/tree-decorated.glb", "x": -10.5, "z": 0.5, "scale": 2.6 },
+        { "id": "fs_tree4", "modelUrl": "/models/holiday/tree-decorated.glb", "x": 10.5, "z": 0.5, "scale": 2.6 },
+        { "id": "fs_cane1", "modelUrl": "/models/holiday/candy-cane-red.glb", "x": -3.2, "z": -7.2, "rotation": 0.25, "scale": 2.5 },
+        { "id": "fs_cane2", "modelUrl": "/models/holiday/candy-cane-green.glb", "x": 3.2, "z": -7.2, "rotation": -0.25, "scale": 2.5 },
+        { "id": "fs_gman", "modelUrl": "/models/holiday/gingerbread-man.glb", "x": -6.0, "z": 1.6, "rotation": 0.8, "scale": 2.3 },
+        { "id": "fs_gwoman", "modelUrl": "/models/holiday/gingerbread-woman.glb", "x": -7.2, "z": 2.4, "rotation": 0.6, "scale": 2.3 },
+        { "id": "fs_snowman", "modelUrl": "/models/holiday/snowman-hat.glb", "x": 6.4, "z": -1.8, "rotation": -0.7, "scale": 2.3 },
+        { "id": "fs_nut1", "modelUrl": "/models/holiday/nutcracker.glb", "x": -2.2, "z": -8.0, "scale": 2.3 },
+        { "id": "fs_nut2", "modelUrl": "/models/holiday/nutcracker.glb", "x": 2.2, "z": -8.0, "scale": 2.3 },
+        { "id": "fs_reindeer", "modelUrl": "/models/holiday/reindeer.glb", "x": -7.2, "z": -2.6, "rotation": 0.85, "scale": 2.1 },
+        { "id": "fs_sled", "modelUrl": "/models/holiday/sled-long.glb", "x": -8.8, "z": -2.0, "rotation": 0.85, "scale": 2.0 },
+        { "id": "fs_train1", "modelUrl": "/models/holiday/train-locomotive.glb", "x": 6.8, "z": 2.8, "rotation": -1.2, "scale": 2.1 },
+        { "id": "fs_train2", "modelUrl": "/models/holiday/train-wagon.glb", "x": 8.6, "z": 3.4, "rotation": -1.2, "scale": 2.1 },
+        { "id": "fs_gift1", "modelUrl": "/models/holiday/present-a-cube.glb", "x": 5.4, "z": 1.4, "rotation": 0.3, "scale": 2.1 },
+        { "id": "fs_gift2", "modelUrl": "/models/holiday/present-b-rectangle.glb", "x": -6.8, "z": -5.0, "rotation": -0.2, "scale": 2.0 },
+        { "id": "fs_gift3", "modelUrl": "/models/holiday/present-a-round.glb", "x": 6.8, "z": -5.0, "rotation": 0.4, "scale": 2.0 },
+        { "id": "fs_fire", "modelUrl": "/models/props/bonfire.glb", "x": 0, "z": -1.2, "scale": 3.4, "hasFireLight": true },
+        { "id": "fs_gate", "modelUrl": "/models/dungeon/arch_gate.glb", "x": 0, "z": -8.4, "scale": 1.7 }
+      ],
+      "pois": [
+        {
+          "id": "poi_snowball_husky",
+          "label": "Pet Snowball the Holiday Husky",
+          "icon": "🐕",
+          "description": "A fluffy husky wearing a festive grin wags its tail beside the sleigh!",
+          "x": -4.6,
+          "z": -1.8,
+          "kind": "npc",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Snowball the Husky",
+          "npcModelUrl": "/models/creatures/husky.glb",
+          "npcLine": "Woof! Arf! Snowball barks excitedly and points a snowy paw toward the candy-cane archway — King Frostgum's giant snowy footprints lead straight to Peppermint Pier!",
+          "secretWhisper": "Snowball nudges your boot with a wet nose and drops a shiny peppermint token: \"Careful with that big wrapped gift box by the toy train — it just growled!\""
+        },
+        {
+          "id": "poi_gingerbread_shop",
+          "label": "Gingerbread Bakery & Toy Stall",
+          "icon": "🛒",
+          "description": "Spend Gold on Runed Candy Oil (+3 DMG), Mithril Charms, and Hot Cocoa Potions!",
+          "x": -5.4,
+          "z": 1.8,
+          "kind": "shop",
+          "resolved": false,
+          "votes": [],
+          "npcSpeaker": "Baker Ginger",
+          "shopTitle": "Frosting Square Holiday Bakery",
+          "shopGreeting": "Grab some Hot Cocoa Potions and Runed Candy Oil before chasing that Yeti across Peppermint Pier!"
+        },
+        {
+          "id": "poi_gift_mimic",
+          "label": "Unwrap the Giant Mystery Present",
+          "icon": "🎁",
+          "description": "A huge ribbon-wrapped present sits by the toy train—shake it carefully first!",
+          "x": 5.4,
+          "z": 1.4,
+          "kind": "skill_check",
+          "resolved": false,
+          "votes": [],
+          "skillStat": "DEX",
+          "skillDc": 11,
+          "skillPrompt": "Carefully untie the sparkling ribbon without waking whatever is rattling inside!",
+          "skillSuccessText": "Ta-da! Inside the gift box are chocolate gold coins and a steaming Hot Cocoa Healing Potion!",
+          "skillFailText": "CHOMP! The present snaps open with goofy wooden teeth — it's a Gift-Wrapped Mimic!",
+          "lootGold": 55,
+          "lootPotions": 1,
+          "skillFailDamage": 4,
+          "skillFailEncounterId": "enc_gift_mimic"
+        },
+        {
+          "id": "poi_train_dilemma",
+          "label": "Crossroads: The Runaway Toy Train",
+          "icon": "🚂",
+          "description": "Sugar Goblins are loading stolen cookies onto the toy train while Gingerbread Folk shiver nearby!",
+          "x": 2.0,
+          "z": -3.2,
+          "kind": "dilemma",
+          "resolved": false,
+          "votes": [],
+          "dilemmaTitle": "The Holiday Train Dilemma",
+          "dilemmaPrompt": "The Holiday Express is about to leave! Should the party raid the goblin cookie-car for treasure or hand out warm cocoa to the Gingerbread villagers?",
+          "dilemmaOptions": [
+            {
+              "id": "opt_raid_train",
+              "label": "Raid the Goblin Cookie Car!",
+              "icon": "🍪",
+              "description": "Grab +40 Gold & full Mana each, but trigger a Sugar Goblin ambush!",
+              "outcomeText": "You leap onto the toy train and scoop up bags of golden chocolate coins — right as Sugar Goblins pop out of the coal car!",
+              "goldDelta": 40,
+              "manaRestore": true,
+              "ambushEncounterId": "enc_sugar_goblins"
+            },
+            {
+              "id": "opt_cocoa_party",
+              "label": "Share Hot Cocoa with Gingerbread Folk",
+              "icon": "☕",
+              "description": "Heal +10 HP & gain +1 Potion each as a festive holiday thank-you!",
+              "outcomeText": "The Gingerbread villagers cheer and tuck extra Hot Cocoa Potions into every hero's pack!",
+              "hpDelta": 10,
+              "potionDelta": 1
+            }
+          ]
+        },
+        {
+          "id": "poi_square_goblins",
+          "label": "Stop the Sugar Goblins & Frogs!",
+          "icon": "🐸",
+          "description": "Giggling Sugar Goblins and a giant Peppermint Frog guard the candy-cane gate!",
+          "x": 0,
+          "z": -5.4,
+          "kind": "combat",
+          "resolved": false,
+          "votes": [],
+          "encounterId": "enc_sugar_goblins"
+        },
+        {
+          "id": "poi_to_peppermint_pier",
+          "label": "Cross to Peppermint Pier",
+          "icon": "🍬",
+          "description": "Follow Snowball's tracks through the candy-cane arch onto the frozen cocoa harbor!",
+          "x": 0,
+          "z": -8.2,
+          "kind": "portal",
+          "resolved": false,
+          "votes": [],
+          "requiresPoiId": "poi_square_goblins",
+          "lockedWarningSpeaker": "Snowball the Husky",
+          "lockedWarningLine": "Woof! Those Sugar Goblins are blocking the candy-cane gate — shoo them away first!"
+        }
+      ]
+    },
+    {
+      "id": "peppermint_pier",
+      "title": "Act II: The Peppermint Pier",
+      "subtitle": "A candy-cane lined wooden pier crossing the frosty cocoa bay toward the Gumdrop Throne!",
+      "layout": "chokepoint_deck",
+      "biome": "harbor",
+      "weather": "snow",
+      "groundColor": "#5b3b28",
+      "fogColor": "#162642",
+      "ambientAudio": "/audio/sfx/amb_dungeon.mp3",
+      "travelIn": {
+        "style": "forest",
+        "titleCard": "MARCHING TO PEPPERMINT PIER",
+        "narration": "Snowflakes sparkle in the moonlight as the heroes follow giant yeti footprints down the frosty candy-cane trail to Peppermint Pier."
+      },
+      "props": [
+        { "id": "pp_boat", "modelUrl": "/models/props/viking_boat.glb", "x": -9.8, "y": -1.55, "z": -1.5, "rotation": 0.3, "scale": 2.2 },
+        { "id": "pp_cane1", "modelUrl": "/models/holiday/candy-cane-red.glb", "x": -4.2, "z": 3.0, "scale": 2.4 },
+        { "id": "pp_cane2", "modelUrl": "/models/holiday/candy-cane-green.glb", "x": 4.2, "z": 3.0, "scale": 2.4 },
+        { "id": "pp_cane3", "modelUrl": "/models/holiday/candy-cane-red.glb", "x": -4.2, "z": -6.0, "scale": 2.4 },
+        { "id": "pp_cane4", "modelUrl": "/models/holiday/candy-cane-green.glb", "x": 4.2, "z": -6.0, "scale": 2.4 },
+        { "id": "pp_statue", "modelUrl": "/models/props/statue_head.glb", "x": -3.8, "z": 1.2, "rotation": 0.6, "scale": 1.85 },
+        { "id": "pp_nut1", "modelUrl": "/models/holiday/nutcracker.glb", "x": -3.9, "z": -0.6, "rotation": 0.5, "scale": 2.2 },
+        { "id": "pp_snowman", "modelUrl": "/models/holiday/snowman.glb", "x": 3.9, "z": 0.8, "rotation": -0.6, "scale": 2.2 },
+        { "id": "pp_gift1", "modelUrl": "/models/holiday/present-b-cube.glb", "x": 3.6, "z": -1.6, "scale": 2.0 },
+        { "id": "pp_tree", "modelUrl": "/models/holiday/tree-decorated-snow.glb", "x": 4.0, "z": -8.0, "scale": 2.5 },
+        { "id": "pp_gate", "modelUrl": "/models/dungeon/arch_gate.glb", "x": 0, "z": -9.8, "scale": 1.7 }
+      ],
+      "pois": [
+        {
+          "id": "poi_nutcracker_riddle",
+          "label": "Solve the Holiday Oracle's Riddle",
+          "icon": "🗿",
+          "description": "A frosty stone statue beside a Nutcracker soldier asks a festive Christmas riddle!",
+          "x": -3.2,
+          "z": 1.2,
+          "kind": "riddle",
+          "resolved": false,
+          "votes": [],
+          "riddleSpeaker": "The Holiday Oracle",
+          "riddleQuestion": "I wear a red-and-white striped coat, I am shaped like a shepherd's hook, and I taste like winter mint! What am I?",
+          "riddleHint": "Look at the giant red-and-white treats lining this very pier!",
+          "riddleAnswers": ["candy cane", "candycane", "peppermint", "cane"],
+          "riddleRewardGold": 55,
+          "riddleRewardPotions": 1,
+          "riddleBonusDamage": 2
+        },
+        {
+          "id": "poi_pier_present",
+          "label": "Open Santa's Sleigh Box",
+          "icon": "🎁",
+          "description": "A sparkly holiday present filled with gold coins and Hot Cocoa Potions!",
+          "x": 3.4,
+          "z": -1.6,
+          "kind": "chest",
+          "resolved": false,
+          "votes": [],
+          "lootGold": 60,
+          "lootPotions": 1
+        },
+        {
+          "id": "poi_pier_yetis",
+          "label": "Battle the Yeti Scout & Slime!",
+          "icon": "❄️",
+          "description": "A snow-throwing Yeti Scout and bouncy Marshmallow Slime block the pier!",
+          "x": 0,
+          "z": -5.2,
+          "kind": "combat",
+          "resolved": false,
+          "votes": [],
+          "encounterId": "enc_pier_guards"
+        },
+        {
+          "id": "poi_to_gumdrop_throne",
+          "label": "Enter the Gumdrop Throne!",
+          "icon": "👑",
+          "description": "Step through the snowy arch to confront King Frostgum himself!",
+          "x": 0,
+          "z": -9.2,
+          "kind": "portal",
+          "resolved": false,
+          "votes": [],
+          "requiresPoiId": "poi_pier_yetis",
+          "lockedWarningSpeaker": "The Holiday Oracle",
+          "lockedWarningLine": "Not so fast, heroes! Clear the Yeti Scout off Peppermint Pier before storming the Gumdrop Throne!"
+        }
+      ]
+    },
+    {
+      "id": "gumdrop_throne",
+      "title": "Act III: The Gumdrop Throne",
+      "subtitle": "Ascend the frosted three-step dais where King Frostgum guards the stolen Christmas treats!",
+      "layout": "boss_dais",
+      "biome": "candy",
+      "weather": "snow",
+      "stageTier": 4,
+      "groundColor": "#fbcfe8",
+      "fogColor": "#1d2240",
+      "ambientAudio": "/audio/sfx/amb_boss.mp3",
+      "travelIn": {
+        "style": "stairs",
+        "titleCard": "STORMING THE GUMDROP THRONE",
+        "narration": "Jingle bells ring through the snowy air as the heroes march up to King Frostgum's frosted royal dais!"
+      },
+      "props": [
+        { "id": "gt_tree1", "modelUrl": "/models/holiday/tree-decorated-snow.glb", "x": -8.2, "z": -3.2, "scale": 3.1 },
+        { "id": "gt_tree2", "modelUrl": "/models/holiday/tree-decorated-snow.glb", "x": 8.2, "z": -3.2, "scale": 3.1 },
+        { "id": "gt_nut1", "modelUrl": "/models/holiday/nutcracker.glb", "x": -5.6, "z": 1.4, "rotation": 0.5, "scale": 2.5 },
+        { "id": "gt_nut2", "modelUrl": "/models/holiday/nutcracker.glb", "x": 5.6, "z": 1.4, "rotation": -0.5, "scale": 2.5 },
+        { "id": "gt_cane1", "modelUrl": "/models/holiday/candy-cane-red.glb", "x": -4.6, "z": -7.0, "scale": 2.6 },
+        { "id": "gt_cane2", "modelUrl": "/models/holiday/candy-cane-green.glb", "x": 4.6, "z": -7.0, "scale": 2.6 },
+        { "id": "gt_gift1", "modelUrl": "/models/holiday/present-a-cube.glb", "x": -6.2, "z": 2.6, "scale": 2.2 },
+        { "id": "gt_gift2", "modelUrl": "/models/holiday/present-b-rectangle.glb", "x": 6.6, "z": 2.4, "scale": 2.2 },
+        { "id": "gt_gift3", "modelUrl": "/models/holiday/present-a-round.glb", "x": 7.6, "z": 1.6, "scale": 2.0 },
+        { "id": "gt_fire1", "modelUrl": "/models/props/bonfire.glb", "x": -5.0, "z": -0.2, "scale": 3.3, "hasFireLight": true },
+        { "id": "gt_fire2", "modelUrl": "/models/props/bonfire.glb", "x": 5.0, "z": -0.2, "scale": 3.3, "hasFireLight": true }
+      ],
+      "pois": [
+        {
+          "id": "poi_throne_presents",
+          "label": "Open the Royal Christmas Presents",
+          "icon": "🎁",
+          "description": "Emergency Hot Cocoa Potions and golden chocolate doubloons!",
+          "x": -5.8,
+          "z": 2.6,
+          "kind": "chest",
+          "resolved": false,
+          "votes": [],
+          "lootGold": 80,
+          "lootPotions": 2
+        },
+        {
+          "id": "poi_boss_frostgum",
+          "label": "Dethrone King Frostgum, Yeti Confectioner!",
+          "icon": "👑",
+          "description": "The giant frosting-covered Yeti towers atop the Gumdrop Throne!",
+          "x": 0,
+          "z": -5.4,
+          "kind": "victory",
+          "resolved": false,
+          "votes": [],
+          "encounterId": "enc_boss_frostgum"
+        }
+      ]
+    }
+  ],
+  "encounters": {
+    "enc_gift_mimic": [
+      {
+        "id": "gift_mimic_1",
+        "name": "Gift-Wrapped Mimic",
+        "modelUrl": "/models/dungeon/chest_mimic.glb",
+        "baseHp": 28,
+        "ac": 11,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": 4.2,
+        "z": -1.2,
+        "attackName": "Ribbon Chomp"
+      }
+    ],
+    "enc_sugar_goblins": [
+      {
+        "id": "sg_gob1",
+        "name": "Sugar Rush Goblin",
+        "modelUrl": "/models/creatures/goblin.glb",
+        "baseHp": 18,
+        "ac": 11,
+        "attackBonus": 3,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": -2.8,
+        "z": -3.4,
+        "attackName": "Candy Cane Bonk"
+      },
+      {
+        "id": "sg_frog1",
+        "name": "Giant Peppermint Frog",
+        "modelUrl": "/models/creatures/frog.glb",
+        "baseHp": 22,
+        "ac": 11,
+        "attackBonus": 3,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": 2.8,
+        "z": -3.4,
+        "attackName": "Frosting Hop"
+      }
+    ],
+    "enc_pier_guards": [
+      {
+        "id": "pier_yeti_scout",
+        "name": "Snowcone Yeti Scout",
+        "modelUrl": "/models/creatures/yeti.glb",
+        "baseHp": 40,
+        "ac": 12,
+        "attackBonus": 5,
+        "damageDice": "1d10+3",
+        "isBoss": true,
+        "x": 0,
+        "z": -4.6,
+        "attackName": "Giant Snowball Toss",
+        "projectileFx": "frost"
+      },
+      {
+        "id": "pier_slime",
+        "name": "Marshmallow Slime",
+        "modelUrl": "/models/creatures/glubevolved.glb",
+        "baseHp": 20,
+        "ac": 11,
+        "attackBonus": 4,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": -3.0,
+        "z": -2.6,
+        "attackName": "Sticky Splatter"
+      },
+      {
+        "id": "pier_goblin",
+        "name": "Frosting Bandit Goblin",
+        "modelUrl": "/models/creatures/goblin.glb",
+        "baseHp": 18,
+        "ac": 11,
+        "attackBonus": 4,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": 3.0,
+        "z": -2.6,
+        "attackName": "Gumdrop Toss"
+      }
+    ],
+    "enc_boss_frostgum": [
+      {
+        "id": "king_frostgum_boss",
+        "name": "King Frostgum, Yeti Confectioner",
+        "modelUrl": "/models/creatures/yetialt.glb",
+        "baseHp": 74,
+        "ac": 13,
+        "attackBonus": 6,
+        "damageDice": "2d6+4",
+        "isBoss": true,
+        "x": 0,
+        "z": -5.6,
+        "attackName": "Blizzard Sundae Smash",
+        "projectileFx": "frost"
+      },
+      {
+        "id": "throne_golem",
+        "name": "Gingerbread Golem",
+        "modelUrl": "/models/creatures/golelingevolved.glb",
+        "baseHp": 24,
+        "ac": 12,
+        "attackBonus": 4,
+        "damageDice": "1d8+2",
+        "isBoss": false,
+        "x": -3.6,
+        "z": -4.2,
+        "attackName": "Cookie Crumble Slam"
+      },
+      {
+        "id": "throne_goblin",
+        "name": "Royal Jester Goblin",
+        "modelUrl": "/models/creatures/goblin.glb",
+        "baseHp": 18,
+        "ac": 11,
+        "attackBonus": 4,
+        "damageDice": "1d6+2",
+        "isBoss": false,
+        "x": 3.6,
+        "z": -4.2,
+        "attackName": "Peppermint Pop",
+        "projectileFx": "frost"
+      }
+    ]
+  }
+}

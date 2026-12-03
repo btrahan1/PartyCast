@@ -9,7 +9,7 @@
 
 - [ ] **🎙️ Living-Room Voice Commands (Push-to-Talk DM):** Tap a mic button on any phone to speak directly to the AI Dungeon Master (e.g. *"I search behind the throne!"* or *"I try to bribe the goblin with 10 gold"*).
 - [x] **🎂 Secret 60th Birthday / Family Welcome 3D Skit:** A surprise custom 3D voiced cutscene in the `Promos & Skits` menu welcoming Bart (turning 60!), Mihwa, Teddy, Anna, Dylan, Chris, and Jacob.
-- [ ] **🎄 Kenney Holiday Kit Props:** Download CC0 Christmas trees, snowmen, candy canes, sleighs, and wrapped gifts to deck out the Winterkeep Tavern & snowy trails.
+- [x] **🎄 Kenney Holiday Kit Props:** Downloaded all 99 CC0 Kenney Holiday models (`public/models/holiday/`) — Christmas trees, snowmen, candy canes, gingerbread folk, nutcrackers, reindeer, sleighs, toy train & wrapped gifts — decking out Winterkeep, the 60th Birthday Skit, and *The Great Sugarplum Heist*!
 - [ ] **🧪 4–5 Phone Couch-Coop Dress Rehearsal:** Full end-to-end test on real phones over LAN Wi-Fi + Chromecast to the living room TV (audio ducking, QR join, combat pace, save/resume).
 
 ---

@@ -57,7 +57,18 @@
         { "id": "pine5", "modelUrl": "/models/foliage/pine_2.glb", "x": -6.5, "z": -13.5, "scale": 2.0 },
         { "id": "pine6", "modelUrl": "/models/foliage/pine_5.glb", "x": 6.5, "z": -13.5, "scale": 2.1 },
         { "id": "rock1", "modelUrl": "/models/foliage/rock_1.glb", "x": -10, "z": -3, "scale": 1.4 },
-        { "id": "rock2", "modelUrl": "/models/foliage/rock_2.glb", "x": 10.5, "z": -4, "scale": 1.3 }
+        { "id": "rock2", "modelUrl": "/models/foliage/rock_2.glb", "x": 10.5, "z": -4, "scale": 1.3 },
+        { "id": "xmas_tree_l", "modelUrl": "/models/holiday/tree-decorated-snow.glb", "x": -4.6, "z": -5.6, "scale": 2.6 },
+        { "id": "xmas_tree_r", "modelUrl": "/models/holiday/tree-decorated-snow.glb", "x": 4.6, "z": -5.6, "scale": 2.6 },
+        { "id": "xmas_snowman", "modelUrl": "/models/holiday/snowman-hat.glb", "x": 5.6, "z": 1.4, "rotation": -0.6, "scale": 2.1 },
+        { "id": "xmas_reindeer", "modelUrl": "/models/holiday/reindeer.glb", "x": -6.2, "z": 1.2, "rotation": 0.7, "scale": 2.0 },
+        { "id": "xmas_sled", "modelUrl": "/models/holiday/sled-long.glb", "x": -7.8, "z": 1.8, "rotation": 0.7, "scale": 1.9 },
+        { "id": "xmas_cane1", "modelUrl": "/models/holiday/candy-cane-red.glb", "x": -2.6, "z": -5.8, "rotation": 0.2, "scale": 2.2 },
+        { "id": "xmas_cane2", "modelUrl": "/models/holiday/candy-cane-green.glb", "x": 2.6, "z": -5.8, "rotation": -0.2, "scale": 2.2 },
+        { "id": "xmas_gift1", "modelUrl": "/models/holiday/present-a-cube.glb", "x": -3.8, "z": -4.6, "rotation": 0.4, "scale": 1.8 },
+        { "id": "xmas_gift2", "modelUrl": "/models/holiday/present-b-rectangle.glb", "x": -4.8, "z": -4.3, "rotation": -0.3, "scale": 1.9 },
+        { "id": "xmas_gift3", "modelUrl": "/models/holiday/present-a-round.glb", "x": 3.9, "z": -4.5, "rotation": 0.5, "scale": 1.8 },
+        { "id": "xmas_gift4", "modelUrl": "/models/holiday/present-b-cube.glb", "x": 4.9, "z": -4.2, "rotation": -0.2, "scale": 1.9 }
       ],
       "pois": [
         {

@@ -26,7 +26,7 @@
   - **Act II — The Molten Foundry Bridge** (`mine` + `chokepoint_deck`): Narrow cavern bridge over lava patrolled by rogue Clockwork Golems (`mech_golem.glb`).
   - **Act III — The Titan Core Sanctum** (`treasure` + `boss_dais`): Face the towering Iron Colossus (`cyber_boss.glb`) on a glowing rune dais.
 
-- [ ] **08 — 🍬 The Great Sugarplum Heist**
+- [x] **08 — 🍬 The Great Sugarplum Heist** (`08-great-sugarplum-heist.json`)
   - **Act I — Frosting Square** (`candy` + `framed_wilds`): Pastel sugar-sprinkle village, Gingerbread Baker dilemma, loyal Husky sidekick (`husky.glb`).
   - **Act II — The Peppermint Pier** (`harbor` + `chokepoint_deck`): Frozen cocoa harbor guarded by frost-goblins and a Mimic gift box.
   - **Act III — The Gumdrop Throne** (`candy` + `boss_dais`): Dethrone the Yeti Confectioner on a frosted royal dais.
