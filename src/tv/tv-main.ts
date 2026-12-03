@@ -72,6 +72,16 @@ class TVApp {
   private rollDetail = document.getElementById('roll-detail')!;
   private battleActionBanner = document.getElementById('battle-action-banner');
   private battleBannerTimer: number | null = null;
+  private activeTurnCard = document.getElementById('active-turn-card');
+  private atcAvatar = document.getElementById('atc-avatar');
+  private atcKicker = document.getElementById('atc-kicker');
+  private atcName = document.getElementById('atc-name');
+  private atcSub = document.getElementById('atc-sub');
+  private atcHpFill = document.getElementById('atc-hp-fill');
+  private atcMpWrap = document.getElementById('atc-mp-wrap');
+  private atcMpFill = document.getElementById('atc-mp-fill');
+  private atcPrompt = document.getElementById('atc-prompt');
+  private lastActiveTurnKey = '';
   private llmSelect = document.getElementById('lobby-llm-select') as HTMLSelectElement | null;
   private llmLocalGroup = document.getElementById('llm-group-local') as HTMLOptGroupElement | null;
   private llmStatusEl = document.getElementById('lobby-llm-status');
@@ -663,6 +673,69 @@ class TVApp {
       });
     } else {
       this.lobbySavesWrap.classList.add('hidden');
+    }
+
+    // Top-Left Active Turn Spotlight Card (crystal-clear indicator of whose turn it is!)
+    if (this.activeTurnCard) {
+      if (state.phase === 'combat' && state.turnOrder.length > 0 && !this.tvAppEl.classList.contains('in-cutscene')) {
+        const curr = state.turnOrder[state.activeTurnIndex];
+        const turnKey = curr ? `${state.roundNumber}:${state.activeTurnIndex}:${curr.id}` : '';
+        if (curr?.kind === 'player') {
+          const p = state.players.find((pl) => pl.id === curr.id);
+          if (p) {
+            const spec = HERO_CLASSES[p.classId];
+            this.activeTurnCard.classList.remove('hidden', 'enemy-turn');
+            this.activeTurnCard.style.borderColor = spec.accentColor;
+            if (this.atcAvatar) {
+              this.atcAvatar.textContent = spec.icon;
+              this.atcAvatar.style.borderColor = spec.accentColor;
+            }
+            if (this.atcKicker) this.atcKicker.textContent = `⚡ HERO TURN • ROUND ${state.roundNumber}`;
+            if (this.atcName) this.atcName.textContent = p.name;
+            if (this.atcSub) this.atcSub.textContent = `${spec.name} • Lv.${p.level || 1} • ❤️ ${p.hp}/${p.maxHp}`;
+            if (this.atcHpFill) this.atcHpFill.style.width = `${Math.max(0, Math.min(100, (p.hp / Math.max(1, p.maxHp)) * 100))}%`;
+            if (this.atcMpWrap) this.atcMpWrap.style.display = 'block';
+            if (this.atcMpFill) this.atcMpFill.style.width = `${Math.max(0, Math.min(100, (p.mana / Math.max(1, p.maxMana)) * 100))}%`;
+            if (this.atcPrompt) {
+              this.atcPrompt.textContent = p.isBot || p.autoPlay
+                ? '🤖 AI Companion acting...'
+                : '📱 Choose your move on your phone!';
+            }
+            if (turnKey !== this.lastActiveTurnKey) {
+              this.lastActiveTurnKey = turnKey;
+              this.activeTurnCard.style.animation = 'none';
+              void this.activeTurnCard.offsetWidth;
+              this.activeTurnCard.style.animation = '';
+            }
+          }
+        } else if (curr?.kind === 'enemy') {
+          const e = state.enemies.find((en) => en.id === curr.id);
+          if (e) {
+            this.activeTurnCard.classList.remove('hidden');
+            this.activeTurnCard.classList.add('enemy-turn');
+            this.activeTurnCard.style.borderColor = '';
+            if (this.atcAvatar) {
+              this.atcAvatar.textContent = e.isBoss ? '👑' : '👹';
+              this.atcAvatar.style.borderColor = '';
+            }
+            if (this.atcKicker) this.atcKicker.textContent = e.isBoss ? `👑 BOSS TURN • ROUND ${state.roundNumber}` : `👹 ENEMY TURN • ROUND ${state.roundNumber}`;
+            if (this.atcName) this.atcName.textContent = e.name;
+            if (this.atcSub) this.atcSub.textContent = `AC ${e.ac} • ❤️ ${e.hp}/${e.maxHp}`;
+            if (this.atcHpFill) this.atcHpFill.style.width = `${Math.max(0, Math.min(100, (e.hp / Math.max(1, e.maxHp)) * 100))}%`;
+            if (this.atcMpWrap) this.atcMpWrap.style.display = 'none';
+            if (this.atcPrompt) this.atcPrompt.textContent = '⚔️ Incoming monster attack!';
+            if (turnKey !== this.lastActiveTurnKey) {
+              this.lastActiveTurnKey = turnKey;
+              this.activeTurnCard.style.animation = 'none';
+              void this.activeTurnCard.offsetWidth;
+              this.activeTurnCard.style.animation = '';
+            }
+          }
+        }
+      } else {
+        this.activeTurnCard.classList.add('hidden');
+        this.lastActiveTurnKey = '';
+      }
     }
 
     // Update Spectator / Movie Mode HUD button

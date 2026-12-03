@@ -115,6 +115,11 @@ export class TVStage {
     endAt: number;
   } | null = null;
   private camShake = 0;
+  private turnBeaconGroup = new THREE.Group();
+  private turnBeaconBeam!: THREE.Mesh;
+  private turnBeaconRing!: THREE.Mesh;
+  private turnBeaconLight!: THREE.PointLight;
+  private lastTurnSpotlightId = '';
   private cameraOrbit: {
     centerX: number;
     centerZ: number;
@@ -221,7 +226,8 @@ export class TVStage {
     this.renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
     this.camera.add(this.diceRoller.root);
-    this.scene.add(this.camera, this.envGroup, this.travelGroup, this.actorsGroup, this.poiGroup, this.fxGroup);
+    this.setupTurnBeacon();
+    this.scene.add(this.camera, this.envGroup, this.travelGroup, this.actorsGroup, this.poiGroup, this.fxGroup, this.turnBeaconGroup);
     this.setupLighting();
     this.createSnowParticles();
 
@@ -231,6 +237,40 @@ export class TVStage {
     }, { once: true });
 
     this.animate();
+  }
+
+  private setupTurnBeacon(): void {
+    // Glowing translucent vertical spotlight shaft + rotating octagonal rune ring + overhead highlight
+    const beamGeo = new THREE.CylinderGeometry(0.85, 1.25, 5.2, 24, 1, true);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: '#fbbf24',
+      transparent: true,
+      opacity: 0.14,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    this.turnBeaconBeam = new THREE.Mesh(beamGeo, beamMat);
+    this.turnBeaconBeam.position.y = 2.6;
+    this.turnBeaconGroup.add(this.turnBeaconBeam);
+
+    const ringGeo = new THREE.RingGeometry(0.95, 1.22, 8);
+    ringGeo.rotateX(-Math.PI / 2);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: '#fde047',
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.85
+    });
+    this.turnBeaconRing = new THREE.Mesh(ringGeo, ringMat);
+    this.turnBeaconRing.position.y = 0.08;
+    this.turnBeaconGroup.add(this.turnBeaconRing);
+
+    this.turnBeaconLight = new THREE.PointLight('#fde047', 8.5, 10, 1.4);
+    this.turnBeaconLight.position.y = 3.2;
+    this.turnBeaconGroup.add(this.turnBeaconLight);
+
+    this.turnBeaconGroup.visible = false;
   }
 
   private setupLighting(): void {
@@ -672,6 +712,25 @@ export class TVStage {
             this.cameraLookTarget.set(hx * 0.65, 1.65, hero.z - 2.2);
           }
         }
+      }
+      // Hero turn-start ready flourish when turn switches to a new hero!
+      if (state.phase === 'combat' && state.turnOrder.length > 0) {
+        const curr = state.turnOrder[state.activeTurnIndex];
+        const key = curr ? `${state.roundNumber}:${state.activeTurnIndex}:${curr.id}` : '';
+        if (key && key !== this.lastTurnSpotlightId) {
+          this.lastTurnSpotlightId = key;
+          if (curr?.kind === 'player') {
+            const actor = this.actors.get(curr.id);
+            if (actor && actor.alive && !actor.isMoving) {
+              this.playAnim(actor, 'Cheer', false);
+              setTimeout(() => {
+                if (actor.alive && !actor.isMoving) this.playAnim(actor, 'Idle', true);
+              }, 700);
+            }
+          }
+        }
+      } else {
+        this.lastTurnSpotlightId = '';
       }
     }
 
@@ -2448,6 +2507,32 @@ export class TVStage {
         }
       }
       attr.needsUpdate = true;
+    }
+
+    // Update glowing 3D Active-Turn Spotlight Beacon beneath the acting Hero or Enemy!
+    if (
+      !this.cutsceneMode &&
+      !this.travelState &&
+      this.latestState?.phase === 'combat' &&
+      this.latestState.turnOrder.length > 0
+    ) {
+      const curr = this.latestState.turnOrder[this.latestState.activeTurnIndex];
+      const activeActor = curr ? this.actors.get(curr.id) : undefined;
+      if (activeActor && activeActor.alive && activeActor.root.visible) {
+        this.turnBeaconGroup.visible = true;
+        this.turnBeaconGroup.position.lerp(activeActor.root.position, Math.min(1, dt * 12));
+        this.turnBeaconRing.rotation.z = t * 1.4;
+        const pulse = 1.0 + Math.sin(t * 4.5) * 0.08;
+        this.turnBeaconRing.scale.setScalar(pulse);
+        const col = curr.kind === 'enemy' ? '#ef4444' : '#fbbf24';
+        (this.turnBeaconBeam.material as THREE.MeshBasicMaterial).color.set(col);
+        (this.turnBeaconRing.material as THREE.MeshBasicMaterial).color.set(col);
+        this.turnBeaconLight.color.set(col);
+      } else {
+        this.turnBeaconGroup.visible = false;
+      }
+    } else {
+      this.turnBeaconGroup.visible = false;
     }
 
     this.diceRoller.update(dt);
