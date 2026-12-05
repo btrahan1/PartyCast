@@ -55,6 +55,7 @@ class TVApp {
   private selectedForgeVibe: 'heroic' | 'funny' | 'spooky' | 'holiday' = 'heroic';
   private eventPanel = document.getElementById('tv-event-panel')!;
   private lastEventPanelKey = '';
+  private lastAwardSig = '';
   private qrImg = document.getElementById('lobby-qr-img') as HTMLImageElement;
   private joinUrlEl = document.getElementById('lobby-join-url')!;
   private campaignShelfEl = document.getElementById('lobby-campaign-shelf')!;
@@ -895,6 +896,9 @@ class TVApp {
     const closeQrBtn = document.getElementById('btn-lobby-close-qr');
     if (closeQrBtn) closeQrBtn.classList.toggle('hidden', state.phase === 'lobby' || !this.forceShowQr);
     this.victoryOverlay.classList.toggle('hidden', state.phase !== 'victory');
+    if (state.phase !== 'victory') {
+      this.lastAwardSig = '';
+    }
     if (state.phase === 'victory') {
       if (this.victoryTitle) {
         this.victoryTitle.textContent = `${state.activeCampaign?.title?.toUpperCase() || 'QUEST'} — VICTORY!`;
@@ -906,20 +910,31 @@ class TVApp {
       } else {
         this.victoryEpilogue.classList.add('hidden');
       }
-      this.victoryAwards.innerHTML = (state.victoryAwards || [])
-        .map(
-          (a) => `
-          <div class="award-tile">
-            <div class="award-ico">${a.icon}</div>
-            <div>
-              <div class="award-title">${a.title}</div>
-              <div class="award-winner">${a.winnerName}</div>
-              <div class="award-detail">${a.detail}</div>
-            </div>
-          </div>
+      const awards = state.victoryAwards || [];
+      // Only play the staged awards-ceremony reveal once per victory (state
+      // broadcasts re-render this overlay constantly — don't re-trigger it).
+      const sig = awards.map((a) => `${a.title}|${a.winnerName}`).join(';');
+      const ceremony = sig !== this.lastAwardSig && awards.length > 0;
+      this.lastAwardSig = sig;
+      this.victoryAwards.innerHTML = awards.length
+        ? `
+          <div class="awards-head ${ceremony ? 'reveal' : ''}">🏆 Awards Ceremony 🏆</div>
+          ${awards
+            .map(
+              (a, i) => `
+              <div class="award-tile ${ceremony ? 'reveal' : ''}" ${ceremony ? `style="animation-delay:${(0.4 + i * 0.55).toFixed(2)}s"` : ''}>
+                <div class="award-ico">${a.icon}</div>
+                <div>
+                  <div class="award-title">${a.title}</div>
+                  <div class="award-winner">${a.winnerName}</div>
+                  <div class="award-detail">${a.detail}</div>
+                </div>
+              </div>
+            `
+            )
+            .join('')}
         `
-        )
-        .join('');
+        : '';
     }
 
     this.renderEventPanel(state);
@@ -1333,6 +1348,38 @@ class TVApp {
     }
   }
 
+  private splitIntoVoiceChunks(text: string): string[] {
+    const clean = text.trim();
+    if (!clean) return [];
+    const raw = clean.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+    if (raw.length <= 1) return [clean];
+    // Merge very short fragments (< 24 chars) with the next chunk so pacing stays natural
+    const chunks: string[] = [];
+    for (const part of raw) {
+      if (chunks.length > 0 && chunks[chunks.length - 1].length < 24) {
+        chunks[chunks.length - 1] += ' ' + part;
+      } else {
+        chunks.push(part);
+      }
+    }
+    return chunks;
+  }
+
+  private async fetchTtsBlob(text: string, speaker: string, signal: AbortSignal): Promise<Blob> {
+    const res = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal,
+      body: JSON.stringify({
+        text,
+        speaker,
+        preset: this.voicePreset
+      })
+    });
+    if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
+    return res.blob();
+  }
+
   private async processVoiceQueue(): Promise<void> {
     if (this.isSpeaking || this.voiceQueue.length === 0 || this.voicePreset === 'off') return;
     const next = this.voiceQueue.shift()!;
@@ -1344,48 +1391,43 @@ class TVApp {
     this.ttsAbort = abort;
 
     try {
-      const res = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: abort.signal,
-        body: JSON.stringify({
-          text: next.text,
-          speaker: next.speaker,
-          preset: this.voicePreset
-        })
-      });
+      const chunks = this.splitIntoVoiceChunks(next.text);
+      let nextBlobPromise: Promise<Blob> | null = this.fetchTtsBlob(chunks[0], next.speaker, abort.signal);
 
-      if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
-      const blob = await res.blob();
-      if (abort.signal.aborted) {
-        this.isSpeaking = false;
-        this.send({ type: 'tv.audio_state', busy: false, narrationId: next.id });
-        return;
-      }
+      for (let i = 0; i < chunks.length; i++) {
+        if (abort.signal.aborted) break;
+        const blob = await nextBlobPromise!;
+        if (abort.signal.aborted) break;
 
-      const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      audio.volume = 1.0;
-      this.activeAudio = audio;
-      this.dmAvatar?.classList.add('speaking');
+        // Prefetch the next sentence WHILE this sentence is playing!
+        nextBlobPromise = i + 1 < chunks.length
+          ? this.fetchTtsBlob(chunks[i + 1], next.speaker, abort.signal)
+          : null;
 
-      await new Promise<void>((resolve) => {
-        audio.onended = () => {
-          URL.revokeObjectURL(url);
-          if (this.activeAudio === audio) this.activeAudio = null;
-          resolve();
-        };
-        audio.onerror = () => {
-          URL.revokeObjectURL(url);
-          if (this.activeAudio === audio) this.activeAudio = null;
-          resolve();
-        };
-        audio.play().catch(() => {
-          URL.revokeObjectURL(url);
-          if (this.activeAudio === audio) this.activeAudio = null;
-          resolve();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.volume = 1.0;
+        this.activeAudio = audio;
+        this.dmAvatar?.classList.add('speaking');
+
+        await new Promise<void>((resolve) => {
+          audio.onended = () => {
+            URL.revokeObjectURL(url);
+            if (this.activeAudio === audio) this.activeAudio = null;
+            resolve();
+          };
+          audio.onerror = () => {
+            URL.revokeObjectURL(url);
+            if (this.activeAudio === audio) this.activeAudio = null;
+            resolve();
+          };
+          audio.play().catch(() => {
+            URL.revokeObjectURL(url);
+            if (this.activeAudio === audio) this.activeAudio = null;
+            resolve();
+          });
         });
-      });
+      }
     } catch (err: any) {
       if (err?.name !== 'AbortError' && window.speechSynthesis) {
         await new Promise<void>((resolve) => {

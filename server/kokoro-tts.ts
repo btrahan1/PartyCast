@@ -44,14 +44,14 @@ export class KokoroOfflineTTS {
 
     this.initPromise = (async () => {
       try {
-        console.log('[Kokoro TTS] Loading local offline Kokoro-82M neural voice engine (q8)...');
+        console.log('[Kokoro TTS] Loading local offline Kokoro-82M neural voice engine (fp32 AVX-512)...');
         const { KokoroTTS } = await import('kokoro-js');
         this.tts = await KokoroTTS.from_pretrained(KOKORO_MODEL_ID, {
-          dtype: 'q8',
+          dtype: 'fp32',
           device: 'cpu'
         });
         this.ready = true;
-        console.log('[Kokoro TTS] Offline Kokoro-82M neural voice engine READY! (100% local, zero cloud)');
+        console.log('[Kokoro TTS] Offline Kokoro-82M (fp32) READY! (100% local, zero cloud)');
         return true;
       } catch (err: any) {
         this.failed = true;
@@ -75,7 +75,7 @@ export class KokoroOfflineTTS {
     const cfg = KOKORO_VOICE_MAP[presetKey] || KOKORO_VOICE_MAP.sage;
     const hash = crypto
       .createHash('md5')
-      .update(`kokoro_v1|${cfg.voice}|${cfg.speed}|${spokenText}`)
+      .update(`kokoro_fp32_v2|${cfg.voice}|${cfg.speed}|${spokenText}`)
       .digest('hex');
     const outPath = path.join(this.cacheDir, `${hash}.wav`);
 
