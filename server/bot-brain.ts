@@ -136,7 +136,7 @@ Pick the smartest tactical move (heal wounded allies if needed, use AoE on group
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(9000),
         body: JSON.stringify({
-          model: 'qwen3.8-27b',
+          model: 'qwen4-35b-a3b',
           messages: [
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userPrompt }

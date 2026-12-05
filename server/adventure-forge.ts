@@ -777,7 +777,7 @@ export class AdventureForge {
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(65000),
         body: JSON.stringify({
-          model: 'qwen3.8-27b',
+          model: 'qwen4-35b-a3b',
           messages: [
             { role: 'system', content: system },
             { role: 'user', content: userPrompt }

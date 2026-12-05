@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    1-Click PartyCast Launcher - Starts Local Qwen 27B AI DM, PartyCast Server, and opens the Living Room TV Stage!
+    1-Click PartyCast Launcher - Starts Local Qwen4 35B-A3B AI DM, PartyCast Server, and opens the Living Room TV Stage!
 #>
 $ErrorActionPreference = "Continue"
 $Host.UI.RawUI.WindowTitle = "PartyCast - 1-Click Launcher"
@@ -24,24 +24,24 @@ Write-Host "       PARTYCAST - 3D AI DUNGEON MASTER" -ForegroundColor Cyan
 Write-Host "  ==============================================" -ForegroundColor Yellow
 Write-Host ""
 
-# 1. Local Qwen 27B AI Server (port 8081)
+# 1. Local Qwen4 35B-A3B AI Server (port 8081)
 if (Test-HttpOk "http://127.0.0.1:8081/health") {
-    Write-Host "  [OK] Local Qwen 27B AI DM is already online (port 8081)." -ForegroundColor Green
+    Write-Host "  [OK] Local Qwen4 35B-A3B AI DM is already online (port 8081)." -ForegroundColor Green
 } elseif (Test-Path $LlmScript) {
-    Write-Host "  [..] Starting Local Qwen 27B AI DM (minimized)..." -ForegroundColor Cyan
-    Start-Process powershell.exe -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$LlmScript`"") -WindowStyle Minimized
+    Write-Host "  [..] Starting Local Qwen4 35B-A3B AI DM (minimized)..." -ForegroundColor Cyan
+    Start-Process powershell.exe -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$LlmScript`"", "-Model", "qwen4-35b-a3b", "-SpeculativeMode", "mtp") -WindowStyle Minimized
     $waited = 0
     while ($waited -lt 45) {
         Start-Sleep -Seconds 2
         $waited += 2
         if (Test-HttpOk "http://127.0.0.1:8081/health") {
-            Write-Host "  [OK] Local Qwen 27B AI DM is online! (${waited}s)" -ForegroundColor Green
+            Write-Host "  [OK] Local Qwen4 35B-A3B AI DM is online! (${waited}s)" -ForegroundColor Green
             break
         }
-        Write-Host "       Waiting for Qwen 27B model load... (${waited}s)" -ForegroundColor DarkGray
+        Write-Host "       Waiting for Qwen4 35B-A3B model load... (${waited}s)" -ForegroundColor DarkGray
     }
     if (-not (Test-HttpOk "http://127.0.0.1:8081/health")) {
-        Write-Host "  [!!] Qwen 27B is still loading in the background - PartyCast will auto-connect when ready!" -ForegroundColor Yellow
+        Write-Host "  [!!] Qwen4 35B-A3B is still loading in the background - PartyCast will auto-connect when ready!" -ForegroundColor Yellow
     }
 } else {
     Write-Host "  [!!] Qwen launcher not found at $LlmScript - running with Smart DM fallback." -ForegroundColor Yellow

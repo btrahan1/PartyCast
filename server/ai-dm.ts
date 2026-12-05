@@ -5,8 +5,8 @@ const LOCAL_QWEN_CHAT = 'http://127.0.0.1:8081/v1/chat/completions';
 export class AIDungeonMaster {
   public online = false;
   public provider: 'local' | 'webllm' = 'local';
-  public activeModelId = 'qwen3.8-27b-q4';
-  public modelName = 'Local: qwen3.8-27b-q4';
+  public activeModelId = 'qwen4-35b-a3b';
+  public modelName = 'Local: qwen4-35b-a3b';
   public availableLocalModels: string[] = [];
   public webllmInvoker: ((systemPrompt: string, userPrompt: string, maxTokens: number) => Promise<string | null>) | null = null;
 
@@ -79,7 +79,7 @@ export class AIDungeonMaster {
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(18000),
         body: JSON.stringify({
-          model: this.activeModelId || 'qwen3.8-27b-q4',
+          model: this.activeModelId || 'qwen4-35b-a3b',
           messages: [
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userPrompt }

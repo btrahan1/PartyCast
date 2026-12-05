@@ -833,7 +833,7 @@ class TVApp {
       }
     }
     if (this.llmSelect && !this.webgpuLoading) {
-      const desired = `${state.llmProvider || 'local'}:${state.activeLlmModelId || 'qwen3.8-27b-q4'}`;
+      const desired = `${state.llmProvider || 'local'}:${state.activeLlmModelId || 'qwen4-35b-a3b'}`;
       if (Array.from(this.llmSelect.options).some((o) => o.value === desired)) {
         this.llmSelect.value = desired;
       }
