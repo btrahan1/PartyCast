@@ -51,6 +51,7 @@ import { AIDungeonMaster } from './ai-dm';
 import { BotBrain } from './bot-brain';
 import { PersistenceManager } from './persistence';
 import { AdventureForge } from './adventure-forge';
+import { KokoroOfflineTTS } from './kokoro-tts';
 
 function emptyCareerStats(): HeroCareerStats {
   return {
@@ -3722,6 +3723,7 @@ async function main() {
 
   const ttsCacheDir = path.join(os.tmpdir(), 'partycast_tts_cache');
   fs.mkdirSync(ttsCacheDir, { recursive: true });
+  const kokoroTts = new KokoroOfflineTTS(ttsCacheDir);
 
   app.post('/api/tts', async (req, res) => {
     try {
@@ -3756,6 +3758,16 @@ async function main() {
         presetKey = 'innkeeper';
       }
 
+      // 1. Prefer 100% local offline Kokoro-82M neural TTS (works on cruises / air-gapped Wi-Fi!)
+      const kokoroWav = await kokoroTts.synthesizeToWav(spokenText, presetKey);
+      if (kokoroWav) {
+        res.setHeader('Content-Type', 'audio/wav');
+        res.setHeader('X-TTS-Engine', 'kokoro-82m-offline');
+        res.sendFile(kokoroWav);
+        return;
+      }
+
+      // 2. Seamless fallback to edge-tts while Kokoro warms up on first boot
       const preset = VOICE_PRESETS[presetKey] || VOICE_PRESETS.sage;
       const hash = crypto.createHash('md5').update(`${preset.voice}|${preset.pitch}|${preset.rate}|${spokenText}`).digest('hex');
       const outPath = path.join(ttsCacheDir, `${hash}.mp3`);
@@ -3775,6 +3787,7 @@ async function main() {
       }
 
       res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('X-TTS-Engine', 'edge-tts');
       res.sendFile(outPath);
     } catch (err: any) {
       console.error('[TTS Error]', err?.message || err);

@@ -75,8 +75,8 @@
 
 - [ ] **🧠 Hybrid In-Browser WebGPU LLM (`webllm.js` from `MyNewsLens`):**  
   Add a live **DM Brain Selector** in the TV HUD to A/B test Local Qwen (`27B` / `9B` / `0.8B`) vs. **In-Browser WebGPU models** (`Gemma 3 1B` 711MB, `Llama 3.2 1B` 879MB, `Qwen3.5-2B` 2.2GB, `Llama 3.2 3B` 2.2GB, `Qwen3-4B` 3.4GB) — paving the way for a **zero-PC, single-phone AI DM**!
-- [ ] **🗣️ 100% Local Offline Neural TTS (Kokoro / Piper):**  
-  Drop-in replacement for `edge-tts` so voice narration is 100% offline, zero-cloud, and commercially clean.
+- [x] **🗣️ 100% Local Offline Neural TTS (Kokoro-82M):**  
+  Apache 2.0 offline `kokoro-js` engine (`server/kokoro-tts.ts`) with 10 ensemble voices and automatic `edge-tts` warm-up fallback — PartyCast now runs 100% air-gapped offline!
 - [ ] **📦 Community Campaign & Skit Importer:**  
   Drag-and-drop `.json` adventure cartridges and shareable custom worlds.
 - [ ] **📱 Streamlined 1-Tap Phone Onboarding:**  
