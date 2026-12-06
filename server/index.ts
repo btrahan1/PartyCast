@@ -41,12 +41,14 @@ import type {
   HeroClassId,
   NarrationEntry,
   PlayerState,
-  PromoId,
+  SceneConfig,
   ServerMessage,
   ShopItem,
   TravelStyle
 } from '../src/shared/types';
 import { CampaignLoader } from './campaign-loader';
+import { SkitLoader } from './skit-loader';
+import { SkitPlayer } from './skit-player';
 import { AIDungeonMaster } from './ai-dm';
 import { BotBrain } from './bot-brain';
 import { PersistenceManager } from './persistence';
@@ -107,6 +109,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const CAMPAIGNS_DIR = path.join(ROOT_DIR, 'campaigns');
+const SKITS_DIR = path.join(ROOT_DIR, 'skits');
 const PORT = Number(process.env.PORT || 3000);
 
 function getLanIp(): string {
@@ -154,6 +157,8 @@ function getFormationPos(index: number, centerX = 0, centerZ = 4.5): { x: number
 
 class PartyCastGame {
   private loader: CampaignLoader;
+  private skitLoader: SkitLoader;
+  private skitPlayer: SkitPlayer;
   private persistence: PersistenceManager;
   private activeCartridge!: CampaignCartridge;
   private activeEnemyTemplates = new Map<string, EnemyTemplate>();
@@ -173,7 +178,6 @@ class PartyCastGame {
   private cutsceneActive = false;
   private pendingTravelSceneIdx: number | null = null;
   private promoBackup: { cartridge: CampaignCartridge; state: GameState } | null = null;
-  private promoTimers: NodeJS.Timeout[] = [];
   private spectatorTimer: NodeJS.Timeout | null = null;
   private spectatorBusy = false;
   private spectatorVisitedPois = new Set<string>();
@@ -184,8 +188,27 @@ class PartyCastGame {
 
   constructor(loader: CampaignLoader, persistence: PersistenceManager, joinUrl: string, qrDataUrl: string) {
     this.loader = loader;
+    this.skitLoader = new SkitLoader(SKITS_DIR);
     this.persistence = persistence;
     this.state = this.createInitialState(joinUrl, qrDataUrl);
+    this.skitPlayer = new SkitPlayer(
+      {
+        getState: () => this.state,
+        getActiveCartridge: () => this.activeCartridge,
+        setActiveCartridge: (cart) => {
+          this.activeCartridge = cart;
+        },
+        broadcastState: () => this.broadcastState(),
+        broadcastCues: (cues) => this.broadcastCues(cues),
+        addLog: (speaker, text, kind) => this.addLog(speaker, text, kind),
+        runAfterTvSpeech: (fn, pause) => this.runAfterTvSpeech(fn, pause),
+        clearAllTimers: () => this.clearAllTimers(),
+        clearModals: () => this.clearModals(),
+        endSkit: () => this.endPromoAndRestore(),
+        getLoader: () => this.loader
+      },
+      () => this.cutsceneId
+    );
     this.aiDm.webllmInvoker = (systemPrompt, userPrompt, maxTokens) =>
       this.invokeTvWebLlm(systemPrompt, userPrompt, maxTokens);
   }
@@ -225,6 +248,7 @@ class PartyCastGame {
       activeCampaignId: this.activeCartridge.id,
       activeCampaign: activeSummary,
       availableCampaigns: summaries,
+      availableSkits: this.skitLoader.listSummaries(),
       savedHeroes: this.persistence.loadHeroes(),
       savedSessions: this.persistence.listSessions(),
       chronicle: this.persistence.loadChronicle(),
@@ -268,6 +292,7 @@ class PartyCastGame {
   public reloadCampaigns(selectId?: string): void {
     const summaries = this.loader.reload();
     this.state.availableCampaigns = summaries;
+    this.state.availableSkits = this.skitLoader.reload();
     if (selectId) {
       this.selectCampaign(selectId);
     } else {
@@ -430,8 +455,6 @@ class PartyCastGame {
   private clearAllTimers(): void {
     if (this.enemyTurnTimer) clearTimeout(this.enemyTurnTimer);
     if (this.speechSafetyTimer) clearTimeout(this.speechSafetyTimer);
-    for (const t of this.promoTimers) clearTimeout(t);
-    this.promoTimers = [];
     this.enemyTurnTimer = null;
     this.speechSafetyTimer = null;
     this.pendingAfterSpeech = null;
@@ -572,15 +595,33 @@ class PartyCastGame {
         this.playOpeningCutscene();
         break;
 
-      case 'host.play_promo':
-        if (msg.promoId === 'horde') {
-          this.playHordePromoCommercial();
-        } else if (msg.promoId === 'holiday_birthday') {
-          this.playHolidayBirthdaySkit();
+      case 'host.play_promo': {
+        // Map legacy promo IDs to their data-driven skit cartridge IDs.
+        const skitIdMap: Record<string, string> = {
+          overview: 'overview',
+          horde: 'horde',
+          holiday_birthday: 'holiday-birthday',
+          teddy_quest: 'teddy-snowman-quest'
+        };
+        const skitId = (msg.promoId && skitIdMap[msg.promoId]) || msg.promoId || '';
+        const skit = this.skitLoader.getClone(skitId);
+        if (skit) {
+          this.cutsceneId++;
+          this.cutsceneActive = true;
+          this.pendingTravelSceneIdx = null;
+          // Snapshot the live game so a skit never disrupts an active session.
+          if (!this.promoBackup) {
+            this.promoBackup = {
+              cartridge: JSON.parse(JSON.stringify(this.activeCartridge)),
+              state: JSON.parse(JSON.stringify(this.state))
+            };
+          }
+          this.skitPlayer.play(skit);
         } else {
-          this.playPromoCommercial();
+          console.warn(`[PartyCast] host.play_promo: unknown skit id "${skitId}"`);
         }
         break;
+      }
 
       case 'host.skip_cutscene':
         this.skipCutscene();
@@ -1266,6 +1307,7 @@ class PartyCastGame {
     this.cutsceneId++;
     this.cutsceneActive = false;
     this.clearAllTimers();
+    this.skitPlayer.cancel();
     if (this.promoBackup) {
       this.endPromoAndRestore();
       return;
@@ -1284,14 +1326,6 @@ class PartyCastGame {
     this.broadcastState();
   }
 
-  private schedulePromoTimer(delayMs: number, myCutscene: number, fn: () => void): void {
-    const t = setTimeout(() => {
-      if (this.cutsceneId !== myCutscene) return;
-      fn();
-    }, delayMs);
-    this.promoTimers.push(t);
-  }
-
   private endPromoAndRestore(): void {
     this.clearAllTimers();
     if (this.promoBackup) {
@@ -1301,813 +1335,6 @@ class PartyCastGame {
     }
     this.broadcastCues([{ type: 'travel.end' }, { type: 'cutscene.end' }]);
     this.broadcastState();
-  }
-
-  private playPromoCommercial(): void {
-    this.clearAllTimers();
-    this.clearModals();
-    this.pendingTravelSceneIdx = null;
-    const myCutscene = ++this.cutsceneId;
-
-    // Snapshot current game state so playing the 30s promo NEVER disrupts an active session!
-    if (!this.promoBackup) {
-      this.promoBackup = {
-        cartridge: JSON.parse(JSON.stringify(this.activeCartridge)),
-        state: JSON.parse(JSON.stringify(this.state))
-      };
-    }
-
-    const cartTavern = this.loader.getCartridgeClone('tavern-crypt', 'short');
-    const cartWinter = this.loader.getCartridgeClone('winterkeep-star', 'short');
-    const cartGoblin = this.loader.getCartridgeClone('goblin-invasion', 'short');
-    const cartObsidian = this.loader.getCartridgeClone('obsidian-keep', 'short');
-
-    // Assemble all 6 Hero Archetypes in a crisp hero line!
-    const showcaseDefs: Array<{ id: string; name: string; classId: HeroClassId; x: number; z: number }> = [
-      { id: 'promo_knight', name: 'Sir Gareth', classId: 'knight', x: -5.2, z: 3.9 },
-      { id: 'promo_mage', name: 'Lyra Frost', classId: 'mage', x: -3.1, z: 3.5 },
-      { id: 'promo_rogue', name: 'Vex Shadow', classId: 'rogue', x: -1.0, z: 3.3 },
-      { id: 'promo_paladin', name: 'Sister Clara', classId: 'paladin', x: 1.0, z: 3.3 },
-      { id: 'promo_barbarian', name: 'Bjorn Axe', classId: 'barbarian', x: 3.1, z: 3.5 },
-      { id: 'promo_ranger', name: 'Rowan Swift', classId: 'ranger', x: 5.2, z: 3.9 }
-    ];
-
-    const promoPlayers: PlayerState[] = showcaseDefs.map((d) => {
-      const spec = HERO_CLASSES[d.classId];
-      return {
-        id: d.id,
-        name: d.name,
-        classId: d.classId,
-        hp: spec.baseHp,
-        maxHp: spec.baseHp,
-        mana: spec.baseMana,
-        maxMana: spec.baseMana,
-        ac: spec.ac,
-        bonusDamage: 3,
-        attackBonus: 2,
-        purchasedUpgrades: [],
-        level: 3,
-        xp: 40,
-        xpToNext: 220,
-        gold: 120,
-        potions: 2,
-        shielded: false,
-        connected: true,
-        isBot: true,
-        x: d.x,
-        z: d.z,
-        titles: [],
-        careerStats: emptyCareerStats()
-      };
-    });
-
-    const loadPromoScene = (cart: CampaignCartridge, sceneIdx: number) => {
-      this.activeCartridge = cart;
-      this.state.activeCampaignId = cart.id;
-      this.state.sceneIndex = sceneIdx;
-      this.state.totalScenes = cart.scenes.length;
-      this.state.scene = cart.scenes[Math.min(sceneIdx, cart.scenes.length - 1)];
-      this.state.phase = 'explore';
-      this.state.players = promoPlayers;
-      this.state.enemies = [];
-    };
-
-    // BEAT 6 (~5.5s): Iconic Descent into the Final Crypt + Closing End Card!
-    const playBeat6Descent = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.state.enemies = [];
-      this.state.phase = 'explore';
-      this.broadcastCues([
-        { type: 'travel.start', travelStyle: 'stairs' },
-        { type: 'music.mood', value: 'victory' },
-        { type: 'cutscene.title', value: 'DESCEND INTO THE FINAL CRYPT', title: '🎲 PARTYCAST — GATHER YOUR PARTY!' },
-        { type: 'sfx.play', sfx: 'foot_stone' }
-      ]);
-      this.addLog(
-        'Dungeon Master',
-        'Descend into the final crypt, and let your legend begin. PartyCast — gather your party tonight!',
-        'dm'
-      );
-      this.broadcastState();
-
-      this.runAfterTvSpeech(() => {
-        if (this.cutsceneId !== myCutscene) return;
-        this.endPromoAndRestore();
-      }, 1500);
-    };
-
-    // BEAT 5 (~5.5s): Epic 3D Battle Clash in the Crimson Ossuary!
-    const playBeat5Battle = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      loadPromoScene(cartTavern, cartTavern.scenes.length - 1);
-      this.state.phase = 'combat';
-      this.state.enemies = [
-        {
-          id: 'promo_boss_demon',
-          name: 'The Crimson Baron',
-          modelUrl: '/models/creatures/demon.glb',
-          hp: 65,
-          maxHp: 65,
-          ac: 14,
-          attackBonus: 6,
-          damageDice: '2d6+4',
-          isBoss: true,
-          x: 0,
-          z: -4.8,
-          alive: true
-        },
-        {
-          id: 'promo_boss_golem',
-          name: 'Ossuary Golem',
-          modelUrl: '/models/chars/enemies/skeleton_golem.glb',
-          hp: 36,
-          maxHp: 36,
-          ac: 13,
-          attackBonus: 5,
-          damageDice: '1d10+3',
-          isBoss: false,
-          x: -3.6,
-          z: -3.8,
-          alive: true
-        },
-        {
-          id: 'promo_boss_lich',
-          name: 'Lord Malakor',
-          modelUrl: '/models/chars/enemies/necromancer.glb',
-          weaponUrl: '/models/weapons/skeleton_staff.glb',
-          hp: 40,
-          maxHp: 40,
-          ac: 14,
-          attackBonus: 6,
-          damageDice: '2d6+2',
-          isBoss: false,
-          x: 3.6,
-          z: -3.8,
-          alive: true
-        }
-      ];
-
-      this.broadcastCues([
-        { type: 'travel.end' },
-        { type: 'music.mood', value: 'boss' },
-        { type: 'cutscene.title', value: 'ROLL FOR INITIATIVE', title: 'EPIC 3D BOSS BATTLES' },
-        {
-          type: 'camera.orbit',
-          lookX: 0,
-          lookY: 1.6,
-          lookZ: -1.0,
-          y: 6.2,
-          radius: 12.2,
-          startAngle: -0.55,
-          endAngle: 0.55,
-          duration: 5.5
-        },
-        { type: 'sfx.play', sfx: 'mob_undead_aggro' }
-      ]);
-      this.addLog(
-        'Dungeon Master',
-        'Clash with skeletons, mimics, and towering demon lords in voiced, dice-rolling three-D combat!',
-        'dm'
-      );
-      this.broadcastState();
-
-      // Rapid cinematic spell & weapon volley!
-      this.schedulePromoTimer(550, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'promo_mage', targetId: 'promo_boss_demon', anim: 'Spellcast_Shoot' },
-          { type: 'fx.projectile', actorId: 'promo_mage', targetId: 'promo_boss_demon', fx: 'fire' },
-          { type: 'sfx.play', sfx: 'cast_fire' }
-        ]);
-      });
-      this.schedulePromoTimer(1000, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.hit', actorId: 'promo_boss_demon' },
-          { type: 'fx.heal', targetId: 'promo_boss_demon', color: '#fb923c' },
-          { type: 'sfx.play', sfx: 'impact_fire' },
-          { type: 'actor.attack', actorId: 'promo_ranger', targetId: 'promo_boss_golem', anim: '2H_Ranged_Shoot' },
-          { type: 'fx.projectile', actorId: 'promo_ranger', targetId: 'promo_boss_golem', fx: 'arrow' }
-        ]);
-      });
-      this.schedulePromoTimer(1850, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'promo_boss_demon', targetId: 'promo_knight', anim: 'Spellcast_Shoot' },
-          { type: 'fx.projectile', actorId: 'promo_boss_demon', targetId: 'promo_knight', fx: 'frost' },
-          { type: 'sfx.play', sfx: 'cast_frost' },
-          { type: 'actor.attack', actorId: 'promo_barbarian', targetId: 'promo_boss_lich', anim: '2H_Melee_Attack_Spin' }
-        ]);
-      });
-      this.schedulePromoTimer(2650, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'promo_paladin', anim: 'Spellcast_Raise' },
-          { type: 'fx.heal', targetId: 'promo_knight', color: '#fde047' },
-          { type: 'fx.heal', targetId: 'promo_paladin', color: '#4ade80' },
-          { type: 'sfx.play', sfx: 'heal_impact' },
-          { type: 'actor.attack', actorId: 'promo_knight', targetId: 'promo_boss_demon', anim: '1H_Melee_Attack_Chop' }
-        ]);
-      });
-
-      this.runAfterTvSpeech(() => playBeat6Descent(), 350);
-    };
-
-    // BEAT 4 (~3.8s): The Walk to the Crypt (Graveyard Travel Montage)!
-    const playBeat4GraveyardWalk = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.broadcastCues([
-        { type: 'cutscene.title', value: 'JOURNEY TOGETHER', title: 'THE MARCH TO THE CRYPT' },
-        { type: 'travel.start', travelStyle: 'graveyard' },
-        { type: 'sfx.play', sfx: 'foot_stone' }
-      ]);
-      this.addLog(
-        'Dungeon Master',
-        'March together down moonlit graveyard roads toward ancient danger...',
-        'dm'
-      );
-      this.broadcastState();
-
-      this.runAfterTvSpeech(() => playBeat5Battle(), 350);
-    };
-
-    // BEAT 3 (~5.5s): Quick-Cut Adventure Towns Montage (Emerald Glade -> Oakhaven -> Golden Tankard)!
-    const playBeat3Towns = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      loadPromoScene(cartGoblin, 0);
-      this.broadcastCues([
-        { type: 'cutscene.title', value: 'EXPLORE LIVING 3D WORLDS', title: 'FORESTS • OUTPOSTS • TAVERNS' },
-        { type: 'camera.move', x: -10.5, y: 11.2, z: 12.0, lookX: 0, lookY: 1.8, lookZ: -2.5, speed: 1.1 }
-      ]);
-      this.addLog(
-        'Dungeon Master',
-        'Explore firefly forests, ember outposts, and cozy taverns packed with shops, riddles, and hidden traps!',
-        'dm'
-      );
-      this.broadcastState();
-
-      // Quick cut to Oakhaven Ember Outpost
-      this.schedulePromoTimer(2100, myCutscene, () => {
-        loadPromoScene(cartObsidian, 0);
-        this.broadcastCues([
-          { type: 'camera.move', x: 10.5, y: 10.2, z: 11.5, lookX: 0, lookY: 2.0, lookZ: -3.0, speed: 1.3 }
-        ]);
-        this.broadcastState();
-      });
-
-      // Quick cut to Inside The Golden Tankard Tavern
-      this.schedulePromoTimer(4000, myCutscene, () => {
-        loadPromoScene(cartTavern, 0);
-        this.broadcastCues([
-          { type: 'camera.move', x: -7.5, y: 7.4, z: 9.8, lookX: 0, lookY: 1.8, lookZ: -3.5, speed: 1.3 }
-        ]);
-        this.broadcastState();
-      });
-
-      this.runAfterTvSpeech(() => playBeat4GraveyardWalk(), 350);
-    };
-
-    // BEAT 2 (~7.5s): All 6 Hero Archetypes Casting Their Signature Spells & Skills!
-    const playBeat2Heroes = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      loadPromoScene(cartWinter, 0);
-      this.broadcastCues([
-        { type: 'cutscene.title', value: 'CHOOSE YOUR LEGEND', title: '6 PLAYABLE HERO ARCHETYPES' },
-        {
-          type: 'camera.orbit',
-          lookX: 0,
-          lookY: 1.75,
-          lookZ: 3.6,
-          y: 2.8,
-          radius: 6.2,
-          startAngle: Math.PI - 0.82,
-          endAngle: Math.PI + 0.82,
-          duration: 7.2
-        }
-      ]);
-      this.addLog(
-        'Dungeon Master',
-        'Play as Knights, Mages, Rogues, Paladins, Barbarians, and Rangers — each unleashing spells and special skills right from their phone!',
-        'dm'
-      );
-      this.broadcastState();
-
-      // Stagger each archetype's signature showcase move!
-      this.schedulePromoTimer(350, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'promo_knight', anim: '1H_Melee_Attack_Chop' },
-          { type: 'fx.heal', targetId: 'promo_knight', color: '#f59e0b' },
-          { type: 'sfx.play', sfx: 'melee_swing_heavy' }
-        ]);
-      });
-      this.schedulePromoTimer(1250, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'promo_mage', anim: 'Spellcast_Shoot' },
-          { type: 'fx.projectile', actorId: 'promo_mage', lookX: -3.1, lookZ: -3.5, fx: 'fire' },
-          { type: 'sfx.play', sfx: 'cast_fire' }
-        ]);
-      });
-      this.schedulePromoTimer(2150, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'promo_rogue', anim: 'Dualwield_Melee_Attack_Chop' },
-          { type: 'fx.heal', targetId: 'promo_rogue', color: '#ef4444' },
-          { type: 'sfx.play', sfx: 'melee_swing_blade' }
-        ]);
-      });
-      this.schedulePromoTimer(3050, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'promo_paladin', anim: 'Spellcast_Raise' },
-          { type: 'fx.heal', targetId: 'promo_paladin', color: '#fde047' },
-          { type: 'sfx.play', sfx: 'heal_impact' }
-        ]);
-      });
-      this.schedulePromoTimer(3950, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'promo_barbarian', anim: '2H_Melee_Attack_Spin' },
-          { type: 'fx.heal', targetId: 'promo_barbarian', color: '#fb923c' },
-          { type: 'sfx.play', sfx: 'melee_swing_heavy' }
-        ]);
-      });
-      this.schedulePromoTimer(4850, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'promo_ranger', anim: '2H_Ranged_Shoot' },
-          { type: 'fx.projectile', actorId: 'promo_ranger', lookX: 5.2, lookZ: -3.5, fx: 'arrow' },
-          { type: 'sfx.play', sfx: 'melee_swing_light' }
-        ]);
-      });
-
-      this.runAfterTvSpeech(() => playBeat3Towns(), 350);
-    };
-
-    // BEAT 1 (~6s): The Hook inside The Golden Tankard Tavern!
-    loadPromoScene(cartTavern, 0);
-    this.broadcastCues([
-      { type: 'cutscene.start', value: 'LOVE PLAYING D&D?', title: 'NEED A DUNGEON MASTER?' },
-      { type: 'music.mood', value: 'travel' },
-      { type: 'camera.move', x: -8.8, y: 8.6, z: 10.2, lookX: 0, lookY: 1.8, lookZ: -2.2, speed: 0.9 },
-      { type: 'actor.cheer' },
-      { type: 'sfx.play', sfx: 'buff_apply' }
-    ]);
-    this.addLog(
-      'Dungeon Master',
-      'Love playing D and D, but need a Dungeon Master? Gather your friends — your phones are your character sheets, and PartyCast is your Dungeon Master!',
-      'dm'
-    );
-    this.broadcastState();
-
-    this.schedulePromoTimer(2800, myCutscene, () => {
-      this.broadcastCues([
-        { type: 'cutscene.title', value: 'YOUR PHONES ARE YOUR CHARACTER SHEETS', title: 'PARTYCAST IS YOUR AI DUNGEON MASTER' }
-      ]);
-    });
-
-    this.runAfterTvSpeech(() => playBeat2Heroes(), 350);
-  }
-
-  private playHolidayBirthdaySkit(): void {
-    this.clearAllTimers();
-    this.clearModals();
-    this.pendingTravelSceneIdx = null;
-    const myCutscene = ++this.cutsceneId;
-    this.cutsceneActive = true;
-
-    // Non-destructive backup so playing the Holiday Greeting Skit never disrupts a game!
-    if (!this.promoBackup) {
-      this.promoBackup = {
-        cartridge: JSON.parse(JSON.stringify(this.activeCartridge)),
-        state: JSON.parse(JSON.stringify(this.state))
-      };
-    }
-
-    const cartWinter = this.loader.getCartridgeClone('winterkeep-star', 'short');
-
-    const castDefs: Array<{ id: string; name: string; classId: HeroClassId; x: number; z: number }> = [
-      { id: 'hol_gareth', name: 'Sir Gareth', classId: 'knight', x: -4.4, z: 3.6 },
-      { id: 'hol_lyra', name: 'Lyra Frost', classId: 'mage', x: -2.2, z: 3.2 },
-      { id: 'hol_bard', name: 'Barnaby the Bard', classId: 'bard', x: 0.0, z: 3.0 },
-      { id: 'hol_clara', name: 'Sister Clara', classId: 'paladin', x: 2.2, z: 3.2 },
-      { id: 'hol_bjorn', name: 'Bjorn Axe', classId: 'barbarian', x: 4.4, z: 3.6 }
-    ];
-
-    const castPlayers: PlayerState[] = castDefs.map((d) => {
-      const spec = HERO_CLASSES[d.classId];
-      return {
-        id: d.id,
-        name: d.name,
-        classId: d.classId,
-        hp: spec.baseHp,
-        maxHp: spec.baseHp,
-        mana: spec.baseMana,
-        maxMana: spec.baseMana,
-        ac: spec.ac,
-        bonusDamage: 3,
-        attackBonus: 2,
-        purchasedUpgrades: [],
-        level: 60,
-        xp: 0,
-        xpToNext: 999,
-        gold: 600,
-        potions: 3,
-        shielded: false,
-        connected: true,
-        isBot: true,
-        x: d.x,
-        z: d.z,
-        titles: [],
-        careerStats: emptyCareerStats()
-      };
-    });
-
-    this.activeCartridge = cartWinter;
-    this.state.activeCampaignId = cartWinter.id;
-    this.state.sceneIndex = 0;
-    this.state.totalScenes = cartWinter.scenes.length;
-    this.state.scene = cartWinter.scenes[0];
-    this.state.phase = 'explore';
-    this.state.players = castPlayers;
-    this.state.enemies = [];
-
-    // BEAT 6: Grand Finale Fireworks, Full-Party Orbit & Holiday Toast (Sister Clara)
-    const playBeat6Finale = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.broadcastCues([
-        { type: 'music.mood', value: 'victory' },
-        { type: 'cutscene.title', value: '🎄 MERRY CHRISTMAS TO ALL! 🎄', title: '🎂 HAPPY 60TH BIRTHDAY, BART! 🎉' },
-        {
-          type: 'camera.orbit',
-          lookX: 0,
-          lookY: 1.8,
-          lookZ: 3.3,
-          y: 3.4,
-          radius: 7.4,
-          startAngle: Math.PI - 0.85,
-          endAngle: Math.PI + 0.85,
-          duration: 10.0
-        },
-        { type: 'actor.cheer' },
-        { type: 'fx.heal', targetId: 'hol_gareth', color: '#fbbf24' },
-        { type: 'fx.heal', targetId: 'hol_lyra', color: '#38bdf8' },
-        { type: 'fx.heal', targetId: 'hol_bard', color: '#4ade80' },
-        { type: 'fx.heal', targetId: 'hol_clara', color: '#f472b6' },
-        { type: 'fx.heal', targetId: 'hol_bjorn', color: '#f97316' },
-        { type: 'sfx.play', sfx: 'heal_impact' }
-      ]);
-      this.schedulePromoTimer(2600, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.cheer' },
-          { type: 'fx.heal', targetId: 'hol_bard', color: '#fde047' },
-          { type: 'fx.heal', targetId: 'hol_clara', color: '#38bdf8' },
-          { type: 'sfx.play', sfx: 'buff_apply' }
-        ]);
-      });
-      this.addLog(
-        'Sister Clara',
-        'From all of us here in Winterkeep — to Bart, Mihwa, Teddy, Anna, Dylan, Chris, and Jacob — Merry Christmas, Happy Sixtieth Birthday Bart, and let the holiday adventures begin!',
-        'dm'
-      );
-      this.broadcastState();
-
-      this.runAfterTvSpeech(() => {
-        if (this.cutsceneId !== myCutscene) return;
-        this.cutsceneActive = false;
-        this.endPromoAndRestore();
-      }, 1800);
-    };
-
-    // BEAT 5: Bjorn Axe's Big 60th Birthday Toast!
-    const playBeat5Bjorn = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.broadcastCues([
-        { type: 'camera.move', x: 5.6, y: 2.8, z: 7.4, lookX: 4.2, lookY: 1.7, lookZ: 3.5, speed: 1.6 },
-        { type: 'actor.attack', actorId: 'hol_bjorn', anim: '2H_Melee_Attack_Spin' },
-        { type: 'fx.heal', targetId: 'hol_bjorn', color: '#f97316' },
-        { type: 'sfx.play', sfx: 'cast_fire' },
-        { type: 'cutscene.title', value: 'LEVEL 60 ACHIEVED!', title: '🔥 A BARBARIAN BIRTHDAY TOAST! 🔥' }
-      ]);
-      this.addLog(
-        'Bjorn Axe',
-        "Sixty years of adventure calls for a mighty barbarian toast! Bart, we couldn't fit sixty candles on the cake without setting the tavern roof on fire — so let's light up the sky instead!",
-        'dm'
-      );
-      this.broadcastState();
-      this.runAfterTvSpeech(() => playBeat6Finale(), 600);
-    };
-
-    // BEAT 4: Barnaby the Bard Welcomes Uncle Chris & Joshua!
-    const playBeat4Bard = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.broadcastCues([
-        { type: 'camera.move', x: 0.4, y: 2.7, z: 6.8, lookX: 0.0, lookY: 1.7, lookZ: 3.0, speed: 1.6 },
-        { type: 'actor.cheer', actorId: 'hol_bard' },
-        { type: 'fx.heal', targetId: 'hol_bard', color: '#4ade80' },
-        { type: 'sfx.play', sfx: 'buff_apply' },
-        { type: 'cutscene.title', value: 'WELCOME TO THE FEAST!', title: '🎶 CHEERS TO CHRIS & JACOB! 🍻' }
-      ]);
-      this.addLog(
-        'Barnaby the Bard',
-        "Raise your tankards and strike up the lute for Teddy's Uncle Chris, and Chris's friend, Jacob! Welcome to the party — may your dice roll nothing but natural twenties all weekend long!",
-        'dm'
-      );
-      this.broadcastState();
-      this.runAfterTvSpeech(() => playBeat5Bjorn(), 600);
-    };
-
-    // BEAT 3: Lyra Frost Welcomes Teddy, Anna & Dylan!
-    const playBeat3Lyra = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.broadcastCues([
-        { type: 'camera.move', x: -3.2, y: 2.7, z: 7.0, lookX: -2.2, lookY: 1.7, lookZ: 3.2, speed: 1.6 },
-        { type: 'actor.attack', actorId: 'hol_lyra', anim: 'Spellcast_Shoot' },
-        { type: 'fx.heal', targetId: 'hol_lyra', color: '#38bdf8' },
-        { type: 'sfx.play', sfx: 'cast_frost' },
-        { type: 'cutscene.title', value: 'WINTER MAGIC & DRAGONS!', title: '❄️ WELCOME TEDDY, ANNA & DYLAN! 🦖' }
-      ]);
-      this.addLog(
-        'Lyra Frost',
-        "And a magical Merry Christmas to our bravest young adventurer, Teddy — along with Teddy's mom, Anna, and Teddy's dad, Dylan! Teddy, I saved the biggest dragons and dinosaurs just for you!",
-        'dm'
-      );
-      this.broadcastState();
-      this.runAfterTvSpeech(() => playBeat4Bard(), 600);
-    };
-
-    // BEAT 2: Sir Gareth Welcomes Bart (60th Birthday!) & Mihwa!
-    const playBeat2Gareth = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.broadcastCues([
-        { type: 'camera.move', x: -5.6, y: 2.8, z: 7.4, lookX: -4.2, lookY: 1.7, lookZ: 3.5, speed: 1.6 },
-        { type: 'actor.cheer', actorId: 'hol_gareth' },
-        { type: 'fx.heal', targetId: 'hol_gareth', color: '#fbbf24' },
-        { type: 'sfx.play', sfx: 'heal_impact' },
-        { type: 'cutscene.title', value: 'A ROYAL SALUTE!', title: '🎂 HAPPY 60TH BART & WELCOME MIHWA! 👑' }
-      ]);
-      this.addLog(
-        'Sir Gareth',
-        'Hear ye, hear ye! Welcome to our grand holiday feast! First, a royal salute to the birthday boy himself, Bart, turning sixty — and to his wonderful wife, Mihwa! Level sixty looks legendary on you, Bart!',
-        'dm'
-      );
-      this.broadcastState();
-      this.runAfterTvSpeech(() => playBeat3Lyra(), 600);
-    };
-
-    // BEAT 1: Snowy Winterkeep Establishing Sweep (Dungeon Master)
-    this.broadcastCues([
-      { type: 'cutscene.start', value: '🎄 A WINTERKEEP HOLIDAY CELEBRATION 🎄', title: '🎂 HAPPY 60TH BIRTHDAY, BART! 🎄' },
-      { type: 'music.mood', value: 'tavern' },
-      { type: 'camera.move', x: -9.5, y: 9.5, z: 12.5, lookX: 0, lookY: 1.8, lookZ: 1.5, speed: 0.85 },
-      { type: 'sfx.play', sfx: 'buff_apply' }
-    ]);
-    this.addLog(
-      'Dungeon Master',
-      'Snow falls softly over Winterkeep tonight, and the heroes of the realm have gathered around the crackling hearth for the greatest holiday celebration of the year!',
-      'dm'
-    );
-    this.broadcastState();
-
-    this.runAfterTvSpeech(() => playBeat2Gareth(), 600);
-  }
-
-  private playHordePromoCommercial(): void {
-    this.clearAllTimers();
-    this.clearModals();
-    this.pendingTravelSceneIdx = null;
-    const myCutscene = ++this.cutsceneId;
-
-    if (!this.promoBackup) {
-      this.promoBackup = {
-        cartridge: JSON.parse(JSON.stringify(this.activeCartridge)),
-        state: JSON.parse(JSON.stringify(this.state))
-      };
-    }
-
-    const cartWinter = this.loader.getCartridgeClone('winterkeep-star', 'short');
-    const cartObsidian = this.loader.getCartridgeClone('obsidian-keep', 'short');
-
-    const showcaseDefs: Array<{ id: string; name: string; classId: HeroClassId; x: number; z: number }> = [
-      { id: 'hp_knight', name: 'Sir Gareth', classId: 'knight', x: -5.2, z: 3.9 },
-      { id: 'hp_mage', name: 'Lyra Frost', classId: 'mage', x: -3.1, z: 3.5 },
-      { id: 'hp_rogue', name: 'Vex Shadow', classId: 'rogue', x: -1.0, z: 3.3 },
-      { id: 'hp_paladin', name: 'Sister Clara', classId: 'paladin', x: 1.0, z: 3.3 },
-      { id: 'hp_barbarian', name: 'Bjorn Axe', classId: 'barbarian', x: 3.1, z: 3.5 },
-      { id: 'hp_ranger', name: 'Rowan Swift', classId: 'ranger', x: 5.2, z: 3.9 }
-    ];
-
-    const promoPlayers: PlayerState[] = showcaseDefs.map((d) => {
-      const spec = HERO_CLASSES[d.classId];
-      return {
-        id: d.id,
-        name: d.name,
-        classId: d.classId,
-        hp: spec.baseHp,
-        maxHp: spec.baseHp,
-        mana: spec.baseMana,
-        maxMana: spec.baseMana,
-        ac: spec.ac,
-        bonusDamage: 3,
-        attackBonus: 2,
-        purchasedUpgrades: [],
-        level: 3,
-        xp: 40,
-        xpToNext: 220,
-        gold: 120,
-        potions: 2,
-        shielded: false,
-        connected: true,
-        isBot: true,
-        x: d.x,
-        z: d.z,
-        titles: [],
-        careerStats: emptyCareerStats()
-      };
-    });
-
-    const makeMonster = (id: string, name: string, modelUrl: string, isBoss = false, weaponUrl?: string) => ({
-      id,
-      name,
-      modelUrl,
-      weaponUrl,
-      hp: 50,
-      maxHp: 50,
-      ac: 14,
-      attackBonus: 6,
-      damageDice: '2d6+3',
-      isBoss,
-      x: 0,
-      z: 0,
-      alive: true
-    });
-
-    // BEAT 5: Closing Tagline ("PartyCast! Dungeons & Dragons, anytime, anywhere!")
-    const playBeat5Tagline = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.broadcastCues([
-        { type: 'cutscene.title', value: 'DUNGEONS & DRAGONS • ANYTIME • ANYWHERE', title: '🎲 PARTYCAST!' },
-        { type: 'actor.cheer' },
-        ...promoPlayers.map((p, idx) => ({
-          type: 'fx.heal' as const,
-          targetId: p.id,
-          color: idx % 2 === 0 ? '#fbbf24' : '#38bdf8'
-        })),
-        { type: 'sfx.play', sfx: 'heal_impact' }
-      ]);
-      this.addLog('Dungeon Master', 'PartyCast! Dungeons and Dragons, anytime, anywhere!', 'dm');
-      this.broadcastState();
-
-      this.runAfterTvSpeech(() => {
-        if (this.cutsceneId !== myCutscene) return;
-        this.endPromoAndRestore();
-      }, 1500);
-    };
-
-    // BEAT 4: Hero Archetypes Defending the City Gates! ("Gather your friends and heed the call!")
-    const playBeat4HeroesCall = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.activeCartridge = cartObsidian;
-      this.state.activeCampaignId = cartObsidian.id;
-      this.state.sceneIndex = 0;
-      this.state.scene = cartObsidian.scenes[0];
-      this.state.phase = 'explore';
-      this.state.players = promoPlayers;
-      this.state.enemies = [];
-
-      this.broadcastCues([
-        { type: 'travel.end' },
-        { type: 'music.mood', value: 'victory' },
-        { type: 'cutscene.title', value: 'DEFEND THE REALM', title: 'GATHER YOUR FRIENDS & HEED THE CALL!' },
-        {
-          type: 'camera.orbit',
-          lookX: 0,
-          lookY: 1.75,
-          lookZ: 3.6,
-          y: 2.8,
-          radius: 6.2,
-          startAngle: Math.PI - 0.85,
-          endAngle: Math.PI + 0.85,
-          duration: 6.5
-        },
-        { type: 'sfx.play', sfx: 'buff_apply' }
-      ]);
-      this.addLog(
-        'Dungeon Master',
-        'Gather your friends and heed the call — unleash knights, mages, paladins, and rangers right from your phones!',
-        'dm'
-      );
-      this.broadcastState();
-
-      // Rapid heroic skill showcase across the defenders!
-      this.schedulePromoTimer(350, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'hp_knight', anim: '1H_Melee_Attack_Chop' },
-          { type: 'fx.heal', targetId: 'hp_knight', color: '#f59e0b' },
-          { type: 'sfx.play', sfx: 'melee_swing_heavy' }
-        ]);
-      });
-      this.schedulePromoTimer(950, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'hp_mage', anim: 'Spellcast_Shoot' },
-          { type: 'fx.projectile', actorId: 'hp_mage', lookX: -3.1, lookZ: -4.0, fx: 'fire' },
-          { type: 'sfx.play', sfx: 'cast_fire' }
-        ]);
-      });
-      this.schedulePromoTimer(1550, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'hp_paladin', anim: 'Spellcast_Raise' },
-          { type: 'fx.heal', targetId: 'hp_paladin', color: '#fde047' },
-          { type: 'sfx.play', sfx: 'heal_impact' },
-          { type: 'actor.attack', actorId: 'hp_rogue', anim: 'Dualwield_Melee_Attack_Chop' }
-        ]);
-      });
-      this.schedulePromoTimer(2250, myCutscene, () => {
-        this.broadcastCues([
-          { type: 'actor.attack', actorId: 'hp_barbarian', anim: '2H_Melee_Attack_Spin' },
-          { type: 'fx.heal', targetId: 'hp_barbarian', color: '#fb923c' },
-          { type: 'actor.attack', actorId: 'hp_ranger', anim: '2H_Ranged_Shoot' },
-          { type: 'fx.projectile', actorId: 'hp_ranger', lookX: 5.2, lookZ: -4.0, fx: 'arrow' },
-          { type: 'sfx.play', sfx: 'melee_swing_heavy' }
-        ]);
-      });
-
-      this.runAfterTvSpeech(() => playBeat5Tagline(), 300);
-    };
-
-    // BEAT 3: Monster March #3 — DRAGONS & DEMONS on the Burning Ember Road! ("Do you have what it takes to save your city?!")
-    const playBeat3DragonEmberMarch = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.state.enemies = [
-        makeMonster('hm_dragon', 'Infernal Dragon', '/models/creatures/dragonevolved.glb', true),
-        makeMonster('hm_demon1', 'Crimson Baron', '/models/creatures/demon.glb', true),
-        makeMonster('hm_demon2', 'Abyssal Fiend', '/models/creatures/demonalt.glb', false),
-        makeMonster('hm_goleling', 'Obsidian Crusher', '/models/creatures/golelingevolved.glb', false)
-      ];
-      this.broadcastCues([
-        { type: 'cutscene.title', value: 'DEMONS & DRAGONS ADVANCE', title: 'DO YOU HAVE WHAT IT TAKES TO SAVE YOUR CITY?' },
-        { type: 'travel.start', travelStyle: 'ember_road', travelActors: 'enemies' },
-        { type: 'sfx.play', sfx: 'mob_undead_aggro' }
-      ]);
-      this.addLog('Dungeon Master', 'Do you have what it takes to save your city?!', 'dm');
-      this.broadcastState();
-
-      this.runAfterTvSpeech(() => playBeat4HeroesCall(), 450);
-    };
-
-    // BEAT 2: Monster March #2 — YETIS, LICHES & UNDEAD across the Moonlit Graveyard!
-    const playBeat2UndeadGraveyardMarch = () => {
-      if (this.cutsceneId !== myCutscene) return;
-      this.state.enemies = [
-        makeMonster('hm_yeti', 'Frost Yeti', '/models/creatures/yeti.glb', true),
-        makeMonster('hm_lich', 'Lord Malakor', '/models/chars/enemies/necromancer.glb', true, '/models/weapons/skeleton_staff.glb'),
-        makeMonster('hm_golem', 'Bone Golem', '/models/chars/enemies/skeleton_golem.glb', false),
-        makeMonster('hm_ghost', 'Crypt Phantom', '/models/creatures/ghost.glb', false),
-        makeMonster('hm_skel', 'Rimeblade Sentry', '/models/chars/enemies/skeleton_warrior.glb', false, '/models/weapons/skeleton_blade.glb')
-      ];
-      this.broadcastCues([
-        { type: 'cutscene.title', value: 'FROM THE FROZEN GRAVES', title: 'YETIS • LICHES • UNDEAD LEGIONS' },
-        { type: 'travel.start', travelStyle: 'graveyard', travelActors: 'enemies' },
-        { type: 'sfx.play', sfx: 'mob_undead_aggro' }
-      ]);
-      this.addLog(
-        'Dungeon Master',
-        'Orcs, giants, yetis, and legions of the undead are marching straight for your gates!',
-        'dm'
-      );
-      this.broadcastState();
-
-      this.runAfterTvSpeech(() => playBeat3DragonEmberMarch(), 350);
-    };
-
-    // BEAT 1: "THE HORDE IS COMING!" -> Town Establish + Immediate Monster March #1 (Orcs, Giants, Goblins, Wolves in the Forest!)
-    this.activeCartridge = cartWinter;
-    this.state.activeCampaignId = cartWinter.id;
-    this.state.sceneIndex = 0;
-    this.state.totalScenes = cartWinter.scenes.length;
-    this.state.scene = cartWinter.scenes[0];
-    this.state.phase = 'explore';
-    this.state.players = promoPlayers;
-    this.state.enemies = [];
-
-    this.broadcastCues([
-      { type: 'cutscene.start', value: 'DARKNESS RISES', title: 'THE HORDE IS COMING!' },
-      { type: 'music.mood', value: 'boss' },
-      { type: 'camera.move', x: -10.5, y: 11.5, z: 12.0, lookX: 0, lookY: 2.0, lookZ: -4.0, speed: 0.9 },
-      { type: 'sfx.play', sfx: 'mob_undead_aggro' }
-    ]);
-    this.addLog('Dungeon Master', 'The Horde is coming! From the shadowed woods, the monsters march toward town!', 'dm');
-    this.broadcastState();
-
-    // Quick cinematic cut after 1.7s straight into the Orc/Giant/Goblin Forest March!
-    this.schedulePromoTimer(1700, myCutscene, () => {
-      this.state.enemies = [
-        makeMonster('hm_giant', 'Mountain Giant', '/models/creatures/giant.glb', true),
-        makeMonster('hm_orc', 'Orc Warlord', '/models/creatures/orcenemy.glb', true),
-        makeMonster('hm_goblin', 'Goblin Raider', '/models/creatures/goblin.glb', false),
-        makeMonster('hm_wolf', 'Dire Timber Wolf', '/models/creatures/wolf.glb', false),
-        makeMonster('hm_boar', 'War Boar', '/models/creatures/wild_boar.glb', false)
-      ];
-      this.broadcastCues([
-        { type: 'cutscene.title', value: 'FROM THE SHADOWED WILDS', title: 'ORCS • GIANTS • GOBLIN HORDES' },
-        { type: 'travel.start', travelStyle: 'forest', travelActors: 'enemies' },
-        { type: 'sfx.play', sfx: 'foot_stone' }
-      ]);
-      this.broadcastState();
-    });
-
-    this.runAfterTvSpeech(() => playBeat2UndeadGraveyardMarch(), 650);
   }
 
   private async handleVotePoi(playerId: string, poiId: string): Promise<void> {
@@ -2689,12 +1916,15 @@ class PartyCastGame {
     this.state.dmThinking = true;
     this.broadcastState();
 
-    const combatEnded = this.checkCombatEnd();
-    const nextIsEnemy = !combatEnded && this.isNextTurnAuto();
+    // Don't end the encounter synchronously here — the killing blow must be presented first!
+    // If this attack wiped the field, defer the victory transition until the DM's kill-line
+    // narration has been logged & spoken; the party then celebrates WHILE that line is read.
+    const lastEnemyFell = anyKilled && !this.state.enemies.some((e) => e.alive);
+    const nextIsEnemy = !lastEnemyFell && this.isNextTurnAuto();
 
     // If the next turn is a human player, advance IMMEDIATELY so their phone lights up right away!
     // If the next turn is an enemy/bot, let the player's narration finish + breathe before the mob strikes back.
-    if (!combatEnded && !nextIsEnemy) {
+    if (!lastEnemyFell && !nextIsEnemy) {
       this.advanceTurn();
     }
 
@@ -2711,12 +1941,13 @@ class PartyCastGame {
       sceneTitle: this.state.scene.title
     }).then((narration) => {
       this.state.dmThinking = false;
-      if (!combatEnded) {
-        this.addLog('Dungeon Master', narration, 'combat');
-        this.broadcastState();
-        if (nextIsEnemy) {
-          this.runAfterTvSpeech(() => this.advanceTurn(200), 450);
-        }
+      this.addLog('Dungeon Master', narration, 'combat');
+      this.broadcastState();
+      if (lastEnemyFell) {
+        // Let the kill line land on the TV, then celebrate over it.
+        setTimeout(() => this.checkCombatEnd(), 900);
+      } else if (nextIsEnemy) {
+        this.runAfterTvSpeech(() => this.advanceTurn(200), 450);
       }
     });
   }
@@ -3312,11 +2543,18 @@ class PartyCastGame {
     this.broadcastCues(cues);
     this.broadcastState();
 
-    const combatEnded = this.checkCombatEnd();
-    const nextIsAuto = !combatEnded && this.isNextTurnAuto();
+    // Defer the encounter-end check until the mob's narration has been presented
+    // (mirrors the player attack path — never skip the hit/dialog on a field-wiping blow).
+    const fieldWiped = !this.state.enemies.some((e) => e.alive);
+    const partyWiped = !this.state.players.some((p) => p.hp > 0);
+    if (partyWiped && !fieldWiped) {
+      // Couch-coop second wind: rally the party immediately so the next turn can proceed.
+      this.checkCombatEnd();
+    }
+    const nextIsAuto = !fieldWiped && this.isNextTurnAuto();
 
     // If next is a human player, let them start picking right away; if another mob is next, let this mob finish narrating!
-    if (!combatEnded && !nextIsAuto) {
+    if (!fieldWiped && !nextIsAuto) {
       this.advanceTurn();
     }
 
@@ -3332,12 +2570,12 @@ class PartyCastGame {
       killed: target.hp <= 0,
       sceneTitle: this.state.scene.title
     }).then((narration) => {
-      if (!combatEnded) {
-        this.addLog('Dungeon Master', narration, 'combat');
-        this.broadcastState();
-        if (nextIsAuto) {
-          this.runAfterTvSpeech(() => this.advanceTurn(200), 450);
-        }
+      this.addLog('Dungeon Master', narration, 'combat');
+      this.broadcastState();
+      if (fieldWiped) {
+        setTimeout(() => this.checkCombatEnd(), 900);
+      } else if (nextIsAuto) {
+        this.runAfterTvSpeech(() => this.advanceTurn(200), 450);
       }
     });
   }
@@ -3577,20 +2815,27 @@ class PartyCastGame {
           detail: `${topRiddle.careerStats.riddlesSolved} riddle${topRiddle.careerStats.riddlesSolved === 1 ? '' : 's'} solved`
         });
       }
-      if (awards.length < 2) {
-        const richest = players.slice().sort((a, b) => b.gold - a.gold)[0];
-        if (richest) {
-          awards.push({
-            icon: '🪙',
-            title: 'Treasure Magnet',
-            winnerName: richest.name,
-            detail: `${richest.gold} Gold in pouch`
-          });
-        }
+      const topFumble = players.slice().sort((a, b) => b.careerStats.fumbles - a.careerStats.fumbles)[0];
+      if (topFumble && topFumble.careerStats.fumbles > 0) {
+        awards.push({
+          icon: '🤡',
+          title: 'Golden Fumble',
+          winnerName: topFumble.name,
+          detail: `${topFumble.careerStats.fumbles} Nat 1 fumble${topFumble.careerStats.fumbles === 1 ? '' : 's'} — yet still a legend!`
+        });
+      }
+      const richest = players.slice().sort((a, b) => b.gold - a.gold)[0];
+      if (richest && richest.gold > 0) {
+        awards.push({
+          icon: '🪙',
+          title: 'Treasure Magnet',
+          winnerName: richest.name,
+          detail: `${richest.gold} Gold in pouch`
+        });
       }
     }
 
-    this.state.victoryAwards = awards.slice(0, 4);
+    this.state.victoryAwards = awards.slice(0, 6);
     this.addLog('Dungeon Master', this.activeCartridge.victoryText, 'dm');
     this.broadcastCues([
       { type: 'actor.cheer' },

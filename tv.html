@@ -46,9 +46,6 @@
         <button id="btn-tv-spectator" class="tv-btn" style="border-color:#38bdf8; color:#bae6fd;" title="Spectator / Movie Mode: Restart with 5 random AI bots and watch the whole adventure play automatically!">🍿 Movie Mode</button>
         <select id="tv-promo-select" class="tv-select" title="Watch a 30-Second PartyCast Commercial Promo or Holiday Skit!" style="border-color:#fbbf24; color:#fde68a;">
           <option value="" selected>📺 Promos & Skits ▾</option>
-          <option value="holiday_birthday">🎂 Holiday & Bart's 60th Skit!</option>
-          <option value="overview">🎬 #1: Need a DM? (30s)</option>
-          <option value="horde">👹 #2: The Horde Is Coming! (30s)</option>
         </select>
         <button id="btn-tv-party" class="tv-btn" title="View Full Party Character Sheets (P)">🛡️ Party Info</button>
         <button id="btn-tv-save" class="tv-btn" title="Save Current Adventure Slot">💾 Save</button>
@@ -72,6 +69,15 @@
 
     <!-- Dynamic Battle Action Callout Banner -->
     <div id="battle-action-banner" class="battle-action-banner hidden"></div>
+
+    <!-- DM Reaction Popup (wizened wizard quips on natural 1-2 / 19-20 rolls) -->
+    <div id="dm-reaction-popup" class="dm-reaction-popup hidden">
+      <div class="drp-portrait" id="drp-portrait"></div>
+      <div class="drp-bubble">
+        <div class="drp-kicker">🧙 THE DUNGEON MASTER</div>
+        <div class="drp-line">"Is that the best you can do?!"</div>
+      </div>
+    </div>
 
     <!-- Top-Left Active Turn Spotlight Card -->
     <div id="active-turn-card" class="active-turn-card hidden">
@@ -176,9 +182,6 @@
             <button id="btn-lobby-spectator" class="btn-cutscene-tv" style="background:linear-gradient(135deg,#0284c7,#4f46e5); border-color:#7dd3fc;" title="Restart with 5 random AI bots and watch the full adventure play automatically like a movie!">🍿 Watch Movie (5 Bots)</button>
             <select id="lobby-promo-select" class="btn-secondary-tv" title="Watch a Promo Commercial or Holiday Skit">
               <option value="" selected>📺 Promos & Skits ▾</option>
-              <option value="holiday_birthday">🎂 Holiday & Bart's 60th!</option>
-              <option value="overview">🎬 #1: Need a DM?</option>
-              <option value="horde">👹 #2: The Horde!</option>
             </select>
             <button id="btn-lobby-fill" class="btn-secondary-tv">🤖 Add Test Bots</button>
           </div>

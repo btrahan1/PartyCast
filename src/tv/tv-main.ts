@@ -1,8 +1,10 @@
 import { HERO_CLASSES } from '../shared/classes';
 import type { ClientMessage, GameState, ServerMessage } from '../shared/types';
+import type { SkitSummary } from '../shared/skit-types';
 import { TVStage } from './tv-stage';
 import { TVSoundscape, type MusicMood } from './tv-audio';
 import { TurnPortraitStage } from './turn-portrait';
+import { DmReactionPopup } from './dm-reaction';
 
 class TVApp {
   private ws!: WebSocket;
@@ -19,6 +21,7 @@ class TVApp {
   private ttsAbort: AbortController | null = null;
   private voiceQueue: Array<{ id: string; text: string; speaker: string }> = [];
   private isSpeaking = false;
+  private lastSkitIds = '';
 
   // DOM
   private tvAppEl = document.getElementById('tv-app')!;
@@ -85,6 +88,7 @@ class TVApp {
   private atcPrompt = document.getElementById('atc-prompt');
   private lastActiveTurnKey = '';
   private turnPortrait: TurnPortraitStage | null = null;
+  private dmReaction: DmReactionPopup | null = null;
   private llmSelect = document.getElementById('lobby-llm-select') as HTMLSelectElement | null;
   private llmLocalGroup = document.getElementById('llm-group-local') as HTMLOptGroupElement | null;
   private llmStatusEl = document.getElementById('lobby-llm-status');
@@ -113,6 +117,10 @@ class TVApp {
     );
     if (this.atcAvatar) {
       this.turnPortrait = new TurnPortraitStage(this.atcAvatar);
+    }
+    const dmReactionEl = document.getElementById('dm-reaction-popup');
+    if (dmReactionEl) {
+      this.dmReaction = new DmReactionPopup(dmReactionEl);
     }
     this.setupAutoHideTopbar();
     resetCamBtn?.addEventListener('click', () => this.stage.resetCamera());
@@ -256,7 +264,7 @@ class TVApp {
       const val = this.llmSelect?.value || '';
       void this.handleLlmSelectionChange(val);
     });
-    const launchPromo = (promoId: 'overview' | 'horde' | 'holiday_birthday') => {
+    const launchPromo = (promoId: string) => {
       this.forceShowQr = false;
       this.partyOverlay.classList.add('hidden');
       this.chronicleOverlay.classList.add('hidden');
@@ -265,8 +273,8 @@ class TVApp {
     const bindPromoSelect = (elId: string) => {
       const sel = document.getElementById(elId) as HTMLSelectElement | null;
       sel?.addEventListener('change', () => {
-        const val = sel.value as 'overview' | 'horde' | 'holiday_birthday' | '';
-        if (val === 'overview' || val === 'horde' || val === 'holiday_birthday') {
+        const val = sel.value;
+        if (val) {
           launchPromo(val);
         }
         sel.value = ''; // Reset back to "📺 Promos & Skits ▾" so you can replay anytime!
@@ -606,10 +614,31 @@ class TVApp {
     }
   }
 
+  // Rebuild the "Promos & Skits" dropdowns from the server's data-driven skit list.
+  // Only touches the DOM when the skit roster actually changes.
+  private populateSkitMenus(skits: SkitSummary[]): void {
+    const ids = skits.map((s) => s.id).join(',');
+    if (ids === this.lastSkitIds) return;
+    this.lastSkitIds = ids;
+    for (const elId of ['tv-promo-select', 'lobby-promo-select']) {
+      const sel = document.getElementById(elId) as HTMLSelectElement | null;
+      if (!sel) continue;
+      // Keep the first default option ("📺 Promos & Skits ▾") and drop the rest.
+      while (sel.options.length > 1) sel.remove(1);
+      for (const skit of skits) {
+        const opt = document.createElement('option');
+        opt.value = skit.id;
+        opt.textContent = skit.menuLabel;
+        sel.appendChild(opt);
+      }
+    }
+  }
+
   private renderState(state: GameState): void {
     this.lastState = state;
     this.stage.syncState(state);
     this.updateMusicMood(state);
+    this.populateSkitMenus(state.availableSkits || []);
 
     this.sceneTitle.textContent = state.scene.title;
     this.sceneSubtitle.textContent = state.scene.subtitle;
@@ -999,6 +1028,19 @@ class TVApp {
       const r = state.lastRoll;
       if (!r.healed && r.d20 >= 1 && r.d20 <= 20) {
         this.stage.rollD20(r.d20, { isCrit: r.isCrit, isFumble: r.isFumble, success: r.success });
+      }
+
+      // DM Reaction Popup: the wizened wizard cackles at natural 1-2s and praises natural 19-20s!
+      if (!r.healed && (r.d20 <= 2 || r.d20 >= 19) && !this.tvAppEl.classList.contains('in-cutscene')) {
+        const isHeroRoll = state.players.some((p) => p.id === r.actorId);
+        if (isHeroRoll) {
+          const kind = r.d20 >= 19 ? 'praise' : 'mock';
+          const line = this.dmReaction?.show(kind, r.actorName) || '';
+          if (line) {
+            // Speak the quip through the shared DM voice queue (ducking music automatically)
+            this.enqueueNarration(`dmreact_${r.timestamp}`, line, 'Dungeon Master');
+          }
+        }
       }
       this.rollDieNum.textContent = r.healed ? `+${r.healed}` : String(r.d20);
       const isCheck = r.label.toLowerCase().includes('check') || r.label.toLowerCase().includes('improvise');

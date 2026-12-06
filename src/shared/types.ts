@@ -16,7 +16,7 @@ export type BotBrainMode = 'tactical' | 'qwen';
 
 export type AdventureLength = 'short' | 'medium' | 'long';
 
-export type PromoId = 'overview' | 'horde' | 'holiday_birthday';
+export type PromoId = 'overview' | 'horde' | 'holiday_birthday' | 'teddy_quest';
 
 export interface HeroCareerStats {
   kills: number;
@@ -478,6 +478,7 @@ export interface GameState {
   activeCampaignId: string;
   activeCampaign: CampaignSummary;
   availableCampaigns: CampaignSummary[];
+  availableSkits: import('./skit-types').SkitSummary[];
   savedHeroes: SavedHeroProfile[];
   savedSessions: SavedSessionSummary[];
   chronicle: ChronicleEntry[];
@@ -539,7 +540,7 @@ export type ClientMessage =
   | { type: 'host.stop_spectator' }
   | { type: 'host.trigger_poi'; poiId: string }
   | { type: 'host.play_cutscene' }
-  | { type: 'host.play_promo'; promoId?: PromoId }
+  | { type: 'host.play_promo'; promoId?: string }
   | { type: 'host.skip_cutscene' }
   | { type: 'host.trigger_ambush' }
   | { type: 'host.next_scene' }

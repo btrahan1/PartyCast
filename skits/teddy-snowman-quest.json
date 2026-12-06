@@ -1,0 +1,175 @@
+{
+  "id": "teddy-snowman-quest",
+  "menuLabel": "🧸 Teddy's Snowman Quest!",
+  "title": "Sir Teddy & the Snowman King",
+  "description": "A 3-stage mini-movie starring Sir Teddy the Brave, level 6 knight of the snowy woods.",
+  "cast": [
+    { "id": "teddy_hero", "name": "Sir Teddy the Brave", "classId": "knight", "level": 6, "x": 0, "z": 3.2 }
+  ],
+  "stages": {
+    "forest": {
+      "id": "teddy_snowy_forest",
+      "title": "Sir Teddy & the Snowy Woods",
+      "subtitle": "Fresh snow blankets the whispering pines as Sir Teddy the Brave marches forth!",
+      "biome": "forest",
+      "weather": "snow",
+      "groundColor": "#dbe7f4",
+      "fogColor": "#16283e",
+      "props": [
+        { "id": "tf_tree1", "modelUrl": "/models/holiday/tree-snow-a.glb", "x": -8.5, "z": -6.5, "scale": 2.6 },
+        { "id": "tf_tree2", "modelUrl": "/models/holiday/tree-snow-b.glb", "x": 8.5, "z": -6.0, "rotation": 0.8, "scale": 2.4 },
+        { "id": "tf_tree3", "modelUrl": "/models/holiday/tree-snow-c.glb", "x": -11.0, "z": 1.5, "scale": 2.8 },
+        { "id": "tf_tree4", "modelUrl": "/models/holiday/tree-snow-a.glb", "x": 11.0, "z": 2.0, "rotation": -0.6, "scale": 2.5 },
+        { "id": "tf_tree5", "modelUrl": "/models/holiday/tree.glb", "x": 0, "z": -10.5, "scale": 3.0 },
+        { "id": "tf_pile1", "modelUrl": "/models/holiday/snow-pile.glb", "x": -4.5, "z": -2.5, "scale": 2.0 },
+        { "id": "tf_pile2", "modelUrl": "/models/holiday/snow-pile.glb", "x": 5.0, "z": -1.0, "rotation": 1.2, "scale": 1.7 },
+        { "id": "tf_flake", "modelUrl": "/models/holiday/snowflake-a.glb", "x": 0, "z": -7.5, "scale": 2.2 },
+        { "id": "tf_sled", "modelUrl": "/models/holiday/sled.glb", "x": -6.5, "z": 3.5, "rotation": 0.7, "scale": 1.8 },
+        { "id": "tf_lantern", "modelUrl": "/models/holiday/lantern.glb", "x": 4.0, "z": 2.5, "scale": 1.6 }
+      ]
+    },
+    "village": {
+      "id": "teddy_candy_village",
+      "title": "The Candy Cane Village",
+      "subtitle": "Lights twinkle, gingerbread smiles, and candy canes grow as tall as trees!",
+      "biome": "candy",
+      "weather": "snow",
+      "groundColor": "#f3e0e7",
+      "fogColor": "#2a1626",
+      "props": [
+        { "id": "tc_cabin", "modelUrl": "/models/holiday/cabin-wall-roof.glb", "x": -8.0, "z": -6.5, "rotation": 0.5, "scale": 2.2 },
+        { "id": "tc_tree1", "modelUrl": "/models/holiday/tree-decorated.glb", "x": 0, "z": -8.5, "scale": 2.8 },
+        { "id": "tc_tree2", "modelUrl": "/models/holiday/tree-decorated-snow.glb", "x": 8.0, "z": -6.0, "rotation": -0.4, "scale": 2.6 },
+        { "id": "tc_cane1", "modelUrl": "/models/holiday/candy-cane-red.glb", "x": -4.5, "z": -3.0, "scale": 2.4 },
+        { "id": "tc_cane2", "modelUrl": "/models/holiday/candy-cane-green.glb", "x": 4.5, "z": -3.0, "rotation": 0.5, "scale": 2.4 },
+        { "id": "tc_pole", "modelUrl": "/models/holiday/festivus-pole.glb", "x": 0, "z": 1.5, "scale": 2.0 },
+        { "id": "tc_lights", "modelUrl": "/models/holiday/lights-colored.glb", "x": -6.0, "z": 2.0, "scale": 1.8 },
+        { "id": "tc_ginger", "modelUrl": "/models/holiday/gingerbread-man.glb", "x": 6.0, "z": 2.5, "rotation": -0.3, "scale": 1.6 },
+        { "id": "tc_sled", "modelUrl": "/models/holiday/sled-long.glb", "x": -3.0, "z": 4.5, "rotation": 0.9, "scale": 1.7 },
+        { "id": "tc_reindeer", "modelUrl": "/models/holiday/reindeer.glb", "x": 3.5, "z": 4.8, "rotation": -1.2, "scale": 1.8 },
+        { "id": "tc_present1", "modelUrl": "/models/holiday/present-a-cube.glb", "x": -1.8, "z": -5.5, "scale": 1.5 },
+        { "id": "tc_present2", "modelUrl": "/models/holiday/present-b-cube.glb", "x": 2.0, "z": -5.8, "rotation": 0.6, "scale": 1.4 },
+        { "id": "tc_sock", "modelUrl": "/models/holiday/sock-red-cane.glb", "x": -9.5, "z": 0.5, "scale": 1.5 },
+        { "id": "tc_snowman", "modelUrl": "/models/holiday/snowman.glb", "x": 9.5, "z": 1.0, "rotation": -0.7, "scale": 1.8 }
+      ]
+    },
+    "boss": {
+      "id": "teddy_snowman_boss_dais",
+      "title": "The Snowman King!",
+      "subtitle": "A towering snow monster guards a mountain of presents at the heart of the candy woods!",
+      "biome": "candy",
+      "weather": "snow",
+      "groundColor": "#e8dfe9",
+      "fogColor": "#1d1430",
+      "props": [
+        { "id": "tb_cane1", "modelUrl": "/models/holiday/candy-cane-red.glb", "x": -7.5, "z": -4.5, "scale": 2.8 },
+        { "id": "tb_cane2", "modelUrl": "/models/holiday/candy-cane-green.glb", "x": 7.5, "z": -4.5, "rotation": 0.6, "scale": 2.8 },
+        { "id": "tb_cane3", "modelUrl": "/models/holiday/candy-cane-red.glb", "x": -9.5, "z": 2.5, "rotation": -0.4, "scale": 2.4 },
+        { "id": "tb_cane4", "modelUrl": "/models/holiday/candy-cane-green.glb", "x": 9.5, "z": 2.5, "rotation": 0.9, "scale": 2.4 },
+        { "id": "tb_tree1", "modelUrl": "/models/holiday/tree-decorated-snow.glb", "x": -6.0, "z": -8.5, "scale": 2.6 },
+        { "id": "tb_tree2", "modelUrl": "/models/holiday/tree-snow-b.glb", "x": 6.0, "z": -8.5, "rotation": 0.5, "scale": 2.6 },
+        { "id": "tb_present1", "modelUrl": "/models/holiday/present-a-rectangle.glb", "x": -3.5, "z": 2.5, "scale": 1.6 },
+        { "id": "tb_present2", "modelUrl": "/models/holiday/present-b-round.glb", "x": 3.5, "z": 2.5, "rotation": 0.7, "scale": 1.5 },
+        { "id": "tb_present3", "modelUrl": "/models/holiday/present-a-cube.glb", "x": 0, "z": 3.5, "rotation": -0.5, "scale": 1.4 },
+        { "id": "tb_sled", "modelUrl": "/models/holiday/sled.glb", "x": -8.5, "z": 5.0, "rotation": 1.1, "scale": 1.7 },
+        { "id": "tb_lights", "modelUrl": "/models/holiday/lights-colored.glb", "x": 8.5, "z": 5.0, "rotation": -0.8, "scale": 1.7 }
+      ]
+    }
+  },
+  "beats": [
+    {
+      "stage": "forest",
+      "cues": [
+        { "type": "cutscene.start", "value": "🧸 SIR TEDDY & THE SNOWMAN KING 🧸", "title": "❄️ A PARTYCAST MINI-MOVIE ❄️" },
+        { "type": "music.mood", "value": "tavern" },
+        { "type": "camera.move", "x": -9.0, "y": 9.0, "z": 12.0, "lookX": 0, "lookY": 1.8, "lookZ": 1.5, "speed": 0.85 },
+        { "type": "sfx.play", "sfx": "buff_apply" }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Deep in the snowy woods, a very special knight prepares for his grandest quest yet — Sir Teddy the Brave, age six, level six, and twice as brave as any dragon! Today our hero explores the frosty forest on his way to the great Candy Cane Village..." },
+      "wait": "speech",
+      "waitMs": 600
+    },
+    {
+      "stage": "village",
+      "cues": [
+        { "type": "camera.move", "x": -5.5, "y": 3.2, "z": 9.0, "lookX": 0, "lookY": 1.8, "lookZ": -2.0, "speed": 1.1 },
+        { "type": "actor.cheer", "actorId": "teddy_hero" },
+        { "type": "sfx.play", "sfx": "buff_apply" },
+        { "type": "cutscene.title", "value": "🎄 THE CANDY CANE VILLAGE! 🎄", "title": "🧸 SIR TEDDY MARCHES ON! ⚔️" }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Through the snowy pines Sir Teddy the Brave trekked, past twinkling lights and gingerbread friends, all the way to the Candy Cane Village — where candy canes grow as tall as trees and snowmen wave hello! But something huge looms beyond the presents... and it is NOT happy to see visitors!" },
+      "wait": "speech",
+      "waitMs": 700
+    },
+    {
+      "stage": "boss",
+      "cues": [
+        { "type": "camera.move", "x": 0, "y": 3.4, "z": 9.5, "lookX": 0, "lookY": 2.4, "lookZ": -4.5, "speed": 1.2 },
+        { "type": "temp.spawn", "actorId": "snowman_king", "value": "The Snowman King", "modelUrl": "/models/holiday/snowman.glb", "weaponUrl": "/models/holiday/snowman-hat.glb", "x": 0, "z": -4.8, "facing": 0, "height": 4.6, "color": "#e0f2fe" },
+        { "type": "sfx.play", "sfx": "mob_undead_aggro" },
+        { "type": "cutscene.title", "value": "❄️ THE SNOWMAN KING APPEARS! ❄️", "title": "🍬 HE GUARDS THE MOUNTAIN OF PRESENTS! 🎁" }
+      ],
+      "narration": { "speaker": "The Snowman King", "text": "HO HO... NO! None shall pass, little knight! This mountain of presents is MINE! My belly is snow, my temper is WINTER, and my hat has never known a breeze! Turn back before I snowball you to the candy cane fields!" },
+      "wait": "speech",
+      "waitMs": 700
+    },
+    {
+      "cues": [
+        { "type": "camera.move", "x": 0, "y": 3.0, "z": 8.2, "lookX": 0, "lookY": 2.2, "lookZ": -4.5, "speed": 1.5 },
+        { "type": "actor.attack", "actorId": "teddy_hero", "anim": "1H_Melee_Attack_Chop" },
+        { "type": "sfx.play", "sfx": "melee_swing_blade" },
+        { "type": "cutscene.title", "value": "⚔️ SIR TEDDY DRAWS HIS BLADE! ⚔️", "title": "❄️ THE SNOWMAN KING TREMBLES! ❄️" }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "But Sir Teddy the Brave is not afraid of any snow monster! He grips his sword with both hands and lets out a mighty battle cry!" },
+      "wait": "speech",
+      "waitMs": 500
+    },
+    {
+      "narration": { "speaker": "Dungeon Master", "text": "Sir Teddy the Brave raises his shining sword and CHARGES! Steel flashes beneath the falling snow — one, two, three mighty chops! The Snowman King shudders and cracks from head to toe..." },
+      "wait": "speech",
+      "waitMs": 500
+    },
+    {
+      "cues": [
+        { "type": "actor.attack", "actorId": "teddy_hero", "anim": "1H_Melee_Attack_Chop" },
+        { "type": "sfx.play", "sfx": "melee_swing_blade" },
+        { "type": "actor.death", "actorId": "snowman_king" },
+        { "type": "damage.pop", "targetId": "snowman_king", "value": "DOWNED!", "color": "#e0f2fe" },
+        { "type": "sfx.play", "sfx": "mob_undead_death" },
+        { "type": "cutscene.title", "value": "💥 CRASH! The Snowman King falls! 💥", "title": "⚔️ SIR TEDDY IS VICTORIOUS! ⚔️" }
+      ],
+      "wait": "speech",
+      "waitMs": 900
+    },
+    {
+      "cues": [
+        { "type": "music.mood", "value": "victory" },
+        { "type": "cutscene.title", "value": "🎁 PRESENTS FOR SIR TEDDY! 🎁", "title": "🍬 CANDY CANES FOR EVERYONE! 🍬" },
+        { "type": "camera.orbit", "lookX": 0, "lookY": 1.8, "lookZ": 0.5, "y": 3.6, "radius": 7.8, "startAngle": 2.24, "endAngle": 4.04, "duration": 9.0 },
+        { "type": "actor.cheer", "actorId": "teddy_hero" },
+        { "type": "temp.spawn", "actorId": "gift_1", "value": "Present", "modelUrl": "/models/holiday/present-a-cube.glb", "x": -2.2, "z": -1.5, "height": 1.4, "color": "#f472b6" },
+        { "type": "temp.spawn", "actorId": "gift_2", "value": "Present", "modelUrl": "/models/holiday/present-b-cube.glb", "x": 2.2, "z": -1.5, "height": 1.4, "color": "#38bdf8" },
+        { "type": "temp.spawn", "actorId": "gift_3", "value": "Present", "modelUrl": "/models/holiday/present-a-round.glb", "x": 0, "z": -2.6, "height": 1.4, "color": "#4ade80" },
+        { "type": "temp.spawn", "actorId": "gift_4", "value": "Present", "modelUrl": "/models/holiday/present-b-round.glb", "x": -3.8, "z": 0.8, "height": 1.3, "color": "#fbbf24" },
+        { "type": "temp.spawn", "actorId": "gift_5", "value": "Present", "modelUrl": "/models/holiday/present-a-rectangle.glb", "x": 3.8, "z": 0.8, "height": 1.3, "color": "#a78bfa" },
+        { "type": "temp.spawn", "actorId": "cane_1", "value": "Candy Cane", "modelUrl": "/models/holiday/candy-cane-red.glb", "x": -1.4, "z": 1.8, "height": 1.8, "color": "#ef4444" },
+        { "type": "temp.spawn", "actorId": "cane_2", "value": "Candy Cane", "modelUrl": "/models/holiday/candy-cane-green.glb", "x": 1.4, "z": 1.8, "height": 1.8, "color": "#22c55e" },
+        { "type": "fx.heal", "targetId": "teddy_hero", "color": "#fbbf24" },
+        { "type": "sfx.play", "sfx": "heal_impact" }
+      ],
+      "actions": [
+        {
+          "delayMs": 2400,
+          "cues": [
+            { "type": "actor.cheer", "actorId": "teddy_hero" },
+            { "type": "fx.heal", "targetId": "teddy_hero", "color": "#f472b6" },
+            { "type": "sfx.play", "sfx": "buff_apply" }
+          ]
+        }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "The Snowman King melts into a puddle of glittering snowmelt — and the sky opens up! Presents and candy canes rain down upon Sir Teddy the Brave, the youngest and bravest knight of the realm!" },
+      "wait": "speech",
+      "waitMs": 2200
+    }
+  ]
+}

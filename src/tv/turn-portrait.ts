@@ -114,11 +114,11 @@ export class TurnPortraitStage {
   }
 
   public async showSubject(sub: PortraitSubject): Promise<void> {
+    // Update the accent light even when re-showing the same subject (e.g. DM reaction tier colors)
+    this.accentLight.color.set(sub.accentColor);
     if (this.currentKey === sub.key) return;
     this.currentKey = sub.key;
     const token = ++this.loadToken;
-
-    this.accentLight.color.set(sub.accentColor);
 
     try {
       const { scene: source, animations } = await this.loadGlb(sub.modelUrl);

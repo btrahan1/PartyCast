@@ -1,0 +1,168 @@
+{
+  "id": "overview",
+  "menuLabel": "🎬 #1: Need a DM? (30s)",
+  "title": "PartyCast — Need a Dungeon Master?",
+  "description": "30-second commercial: hero archetypes, living 3D worlds, epic boss battles, and the march to the crypt.",
+  "cast": [
+    { "id": "promo_knight", "name": "Sir Gareth", "classId": "knight", "x": -5.2, "z": 3.9 },
+    { "id": "promo_mage", "name": "Lyra Frost", "classId": "mage", "x": -3.1, "z": 3.5 },
+    { "id": "promo_rogue", "name": "Vex Shadow", "classId": "rogue", "x": -1.0, "z": 3.3 },
+    { "id": "promo_paladin", "name": "Sister Clara", "classId": "paladin", "x": 1.0, "z": 3.3 },
+    { "id": "promo_barbarian", "name": "Bjorn Axe", "classId": "barbarian", "x": 3.1, "z": 3.5 },
+    { "id": "promo_ranger", "name": "Rowan Swift", "classId": "ranger", "x": 5.2, "z": 3.9 }
+  ],
+  "beats": [
+    {
+      "stage": { "campaign": "tavern-crypt", "scene": 0 },
+      "phase": "explore",
+      "enemies": [],
+      "cues": [
+        { "type": "cutscene.start", "value": "LOVE PLAYING D&D?", "title": "NEED A DUNGEON MASTER?" },
+        { "type": "music.mood", "value": "travel" },
+        { "type": "camera.move", "x": -8.8, "y": 8.6, "z": 10.2, "lookX": 0, "lookY": 1.8, "lookZ": -2.2, "speed": 0.9 },
+        { "type": "actor.cheer" },
+        { "type": "sfx.play", "sfx": "buff_apply" }
+      ],
+      "actions": [
+        {
+          "delayMs": 2800,
+          "cues": [
+            { "type": "cutscene.title", "value": "YOUR PHONES ARE YOUR CHARACTER SHEETS", "title": "PARTYCAST IS YOUR AI DUNGEON MASTER" }
+          ]
+        }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Love playing D and D, but need a Dungeon Master? Gather your friends — your phones are your character sheets, and PartyCast is your Dungeon Master!" },
+      "wait": "speech",
+      "waitMs": 350
+    },
+    {
+      "stage": { "campaign": "winterkeep-star", "scene": 0 },
+      "cues": [
+        { "type": "cutscene.title", "value": "CHOOSE YOUR LEGEND", "title": "6 PLAYABLE HERO ARCHETYPES" },
+        { "type": "camera.orbit", "lookX": 0, "lookY": 1.75, "lookZ": 3.6, "y": 2.8, "radius": 6.2, "startAngle": 2.32, "endAngle": 3.96, "duration": 7.2 }
+      ],
+      "actions": [
+        { "delayMs": 350, "cues": [
+          { "type": "actor.attack", "actorId": "promo_knight", "anim": "1H_Melee_Attack_Chop" },
+          { "type": "fx.heal", "targetId": "promo_knight", "color": "#f59e0b" },
+          { "type": "sfx.play", "sfx": "melee_swing_heavy" }
+        ]},
+        { "delayMs": 1250, "cues": [
+          { "type": "actor.attack", "actorId": "promo_mage", "anim": "Spellcast_Shoot" },
+          { "type": "fx.projectile", "actorId": "promo_mage", "lookX": -3.1, "lookZ": -3.5, "fx": "fire" },
+          { "type": "sfx.play", "sfx": "cast_fire" }
+        ]},
+        { "delayMs": 2150, "cues": [
+          { "type": "actor.attack", "actorId": "promo_rogue", "anim": "Dualwield_Melee_Attack_Chop" },
+          { "type": "fx.heal", "targetId": "promo_rogue", "color": "#ef4444" },
+          { "type": "sfx.play", "sfx": "melee_swing_blade" }
+        ]},
+        { "delayMs": 3050, "cues": [
+          { "type": "actor.attack", "actorId": "promo_paladin", "anim": "Spellcast_Raise" },
+          { "type": "fx.heal", "targetId": "promo_paladin", "color": "#fde047" },
+          { "type": "sfx.play", "sfx": "heal_impact" }
+        ]},
+        { "delayMs": 3950, "cues": [
+          { "type": "actor.attack", "actorId": "promo_barbarian", "anim": "2H_Melee_Attack_Spin" },
+          { "type": "fx.heal", "targetId": "promo_barbarian", "color": "#fb923c" },
+          { "type": "sfx.play", "sfx": "melee_swing_heavy" }
+        ]},
+        { "delayMs": 4850, "cues": [
+          { "type": "actor.attack", "actorId": "promo_ranger", "anim": "2H_Ranged_Shoot" },
+          { "type": "fx.projectile", "actorId": "promo_ranger", "lookX": 5.2, "lookZ": -3.5, "fx": "arrow" },
+          { "type": "sfx.play", "sfx": "melee_swing_light" }
+        ]}
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Play as Knights, Mages, Rogues, Paladins, Barbarians, and Rangers — each unleashing spells and special skills right from their phone!" },
+      "wait": "speech",
+      "waitMs": 350
+    },
+    {
+      "stage": { "campaign": "goblin-invasion", "scene": 0 },
+      "cues": [
+        { "type": "cutscene.title", "value": "EXPLORE LIVING 3D WORLDS", "title": "FORESTS • OUTPOSTS • TAVERNS" },
+        { "type": "camera.move", "x": -10.5, "y": 11.2, "z": 12.0, "lookX": 0, "lookY": 1.8, "lookZ": -2.5, "speed": 1.1 }
+      ],
+      "actions": [
+        { "delayMs": 2100, "cues": [
+          { "type": "camera.move", "x": 10.5, "y": 10.2, "z": 11.5, "lookX": 0, "lookY": 2.0, "lookZ": -3.0, "speed": 1.3 }
+        ], "stage": { "campaign": "obsidian-keep", "scene": 0 } },
+        { "delayMs": 4000, "cues": [
+          { "type": "camera.move", "x": -7.5, "y": 7.4, "z": 9.8, "lookX": 0, "lookY": 1.8, "lookZ": -3.5, "speed": 1.3 }
+        ], "stage": { "campaign": "tavern-crypt", "scene": 0 } }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Explore firefly forests, ember outposts, and cozy taverns packed with shops, riddles, and hidden traps!" },
+      "wait": "speech",
+      "waitMs": 350
+    },
+    {
+      "cues": [
+        { "type": "cutscene.title", "value": "JOURNEY TOGETHER", "title": "THE MARCH TO THE CRYPT" },
+        { "type": "travel.start", "travelStyle": "graveyard" },
+        { "type": "sfx.play", "sfx": "foot_stone" }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "March together down moonlit graveyard roads toward ancient danger..." },
+      "wait": "speech",
+      "waitMs": 350
+    },
+    {
+      "stage": { "campaign": "tavern-crypt", "scene": -1 },
+      "phase": "combat",
+      "enemies": [
+        { "id": "promo_boss_demon", "name": "The Crimson Baron", "modelUrl": "/models/creatures/demon.glb", "hp": 65, "maxHp": 65, "ac": 14, "attackBonus": 6, "damageDice": "2d6+4", "isBoss": true, "x": 0, "z": -4.8 },
+        { "id": "promo_boss_golem", "name": "Ossuary Golem", "modelUrl": "/models/chars/enemies/skeleton_golem.glb", "hp": 36, "maxHp": 36, "ac": 13, "attackBonus": 5, "damageDice": "1d10+3", "isBoss": false, "x": -3.6, "z": -3.8 },
+        { "id": "promo_boss_lich", "name": "Lord Malakor", "modelUrl": "/models/chars/enemies/necromancer.glb", "weaponUrl": "/models/weapons/skeleton_staff.glb", "hp": 40, "maxHp": 40, "ac": 14, "attackBonus": 6, "damageDice": "2d6+2", "isBoss": false, "x": 3.6, "z": -3.8 }
+      ],
+      "cues": [
+        { "type": "travel.end" },
+        { "type": "music.mood", "value": "boss" },
+        { "type": "cutscene.title", "value": "ROLL FOR INITIATIVE", "title": "EPIC 3D BOSS BATTLES" },
+        { "type": "camera.orbit", "lookX": 0, "lookY": 1.6, "lookZ": -1.0, "y": 6.2, "radius": 12.2, "startAngle": -0.55, "endAngle": 0.55, "duration": 5.5 },
+        { "type": "sfx.play", "sfx": "mob_undead_aggro" }
+      ],
+      "actions": [
+        { "delayMs": 550, "cues": [
+          { "type": "actor.attack", "actorId": "promo_mage", "targetId": "promo_boss_demon", "anim": "Spellcast_Shoot" },
+          { "type": "fx.projectile", "actorId": "promo_mage", "targetId": "promo_boss_demon", "fx": "fire" },
+          { "type": "sfx.play", "sfx": "cast_fire" }
+        ]},
+        { "delayMs": 1000, "cues": [
+          { "type": "actor.hit", "actorId": "promo_boss_demon" },
+          { "type": "fx.heal", "targetId": "promo_boss_demon", "color": "#fb923c" },
+          { "type": "sfx.play", "sfx": "impact_fire" },
+          { "type": "actor.attack", "actorId": "promo_ranger", "targetId": "promo_boss_golem", "anim": "2H_Ranged_Shoot" },
+          { "type": "fx.projectile", "actorId": "promo_ranger", "targetId": "promo_boss_golem", "fx": "arrow" }
+        ]},
+        { "delayMs": 1850, "cues": [
+          { "type": "actor.attack", "actorId": "promo_boss_demon", "targetId": "promo_knight", "anim": "Spellcast_Shoot" },
+          { "type": "fx.projectile", "actorId": "promo_boss_demon", "targetId": "promo_knight", "fx": "frost" },
+          { "type": "sfx.play", "sfx": "cast_frost" },
+          { "type": "actor.attack", "actorId": "promo_barbarian", "targetId": "promo_boss_lich", "anim": "2H_Melee_Attack_Spin" }
+        ]},
+        { "delayMs": 2650, "cues": [
+          { "type": "actor.attack", "actorId": "promo_paladin", "anim": "Spellcast_Raise" },
+          { "type": "fx.heal", "targetId": "promo_knight", "color": "#fde047" },
+          { "type": "fx.heal", "targetId": "promo_paladin", "color": "#4ade80" },
+          { "type": "sfx.play", "sfx": "heal_impact" },
+          { "type": "actor.attack", "actorId": "promo_knight", "targetId": "promo_boss_demon", "anim": "1H_Melee_Attack_Chop" }
+        ]}
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Clash with skeletons, mimics, and towering demon lords in voiced, dice-rolling three-D combat!" },
+      "wait": "speech",
+      "waitMs": 350
+    },
+    {
+      "phase": "explore",
+      "enemies": [],
+      "cues": [
+        { "type": "travel.start", "travelStyle": "stairs" },
+        { "type": "music.mood", "value": "victory" },
+        { "type": "cutscene.title", "value": "DESCEND INTO THE FINAL CRYPT", "title": "🎲 PARTYCAST — GATHER YOUR PARTY!" },
+        { "type": "sfx.play", "sfx": "foot_stone" }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Descend into the final crypt, and let your legend begin. PartyCast — gather your party tonight!" },
+      "wait": "speech",
+      "waitMs": 1500
+    }
+  ]
+}

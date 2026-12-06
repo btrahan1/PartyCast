@@ -1,0 +1,105 @@
+{
+  "id": "holiday-birthday",
+  "menuLabel": "🎂 Holiday & Bart's 60th Skit!",
+  "title": "A Winterkeep Holiday Celebration",
+  "description": "The heroes of the realm gather around the hearth for a holiday feast and Bart's 60th birthday toast.",
+  "cast": [
+    { "id": "hol_gareth", "name": "Sir Gareth", "classId": "knight", "level": 60, "xp": 0, "xpToNext": 999, "gold": 600, "potions": 3, "x": -4.4, "z": 3.6 },
+    { "id": "hol_lyra", "name": "Lyra Frost", "classId": "mage", "level": 60, "xp": 0, "xpToNext": 999, "gold": 600, "potions": 3, "x": -2.2, "z": 3.2 },
+    { "id": "hol_bard", "name": "Barnaby the Bard", "classId": "bard", "level": 60, "xp": 0, "xpToNext": 999, "gold": 600, "potions": 3, "x": 0.0, "z": 3.0 },
+    { "id": "hol_clara", "name": "Sister Clara", "classId": "paladin", "level": 60, "xp": 0, "xpToNext": 999, "gold": 600, "potions": 3, "x": 2.2, "z": 3.2 },
+    { "id": "hol_bjorn", "name": "Bjorn Axe", "classId": "barbarian", "level": 60, "xp": 0, "xpToNext": 999, "gold": 600, "potions": 3, "x": 4.4, "z": 3.6 }
+  ],
+  "beats": [
+    {
+      "stage": { "campaign": "winterkeep-star", "scene": 0 },
+      "phase": "explore",
+      "enemies": [],
+      "cues": [
+        { "type": "cutscene.start", "value": "🎄 A WINTERKEEP HOLIDAY CELEBRATION 🎄", "title": "🎂 HAPPY 60TH BIRTHDAY, BART! 🎄" },
+        { "type": "music.mood", "value": "tavern" },
+        { "type": "camera.move", "x": -9.5, "y": 9.5, "z": 12.5, "lookX": 0, "lookY": 1.8, "lookZ": 1.5, "speed": 0.85 },
+        { "type": "sfx.play", "sfx": "buff_apply" }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Snow falls softly over Winterkeep tonight, and the heroes of the realm have gathered around the crackling hearth for the greatest holiday celebration of the year!" },
+      "wait": "speech",
+      "waitMs": 600
+    },
+    {
+      "cues": [
+        { "type": "camera.move", "x": -5.6, "y": 2.8, "z": 7.4, "lookX": -4.2, "lookY": 1.7, "lookZ": 3.5, "speed": 1.6 },
+        { "type": "actor.cheer", "actorId": "hol_gareth" },
+        { "type": "fx.heal", "targetId": "hol_gareth", "color": "#fbbf24" },
+        { "type": "sfx.play", "sfx": "heal_impact" },
+        { "type": "cutscene.title", "value": "A ROYAL SALUTE!", "title": "🎂 HAPPY 60TH BART & WELCOME MIHWA! 👑" }
+      ],
+      "narration": { "speaker": "Sir Gareth", "text": "Hear ye, hear ye! Welcome to our grand holiday feast! First, a royal salute to the birthday boy himself, Bart, turning sixty — and to his wonderful wife, Mihwa! Level sixty looks legendary on you, Bart!" },
+      "wait": "speech",
+      "waitMs": 600
+    },
+    {
+      "cues": [
+        { "type": "camera.move", "x": -3.2, "y": 2.7, "z": 7.0, "lookX": -2.2, "lookY": 1.7, "lookZ": 3.2, "speed": 1.6 },
+        { "type": "actor.attack", "actorId": "hol_lyra", "anim": "Spellcast_Shoot" },
+        { "type": "fx.heal", "targetId": "hol_lyra", "color": "#38bdf8" },
+        { "type": "sfx.play", "sfx": "cast_frost" },
+        { "type": "cutscene.title", "value": "WINTER MAGIC & DRAGONS!", "title": "❄️ WELCOME TEDDY, ANNA & DYLAN! 🦖" }
+      ],
+      "narration": { "speaker": "Lyra Frost", "text": "And a magical Merry Christmas to our bravest young adventurer, Teddy — along with Teddy's mom, Anna, and Teddy's dad, Dylan! Teddy, I saved the biggest dragons and dinosaurs just for you!" },
+      "wait": "speech",
+      "waitMs": 600
+    },
+    {
+      "cues": [
+        { "type": "camera.move", "x": 0.4, "y": 2.7, "z": 6.8, "lookX": 0.0, "lookY": 1.7, "lookZ": 3.0, "speed": 1.6 },
+        { "type": "actor.cheer", "actorId": "hol_bard" },
+        { "type": "fx.heal", "targetId": "hol_bard", "color": "#4ade80" },
+        { "type": "sfx.play", "sfx": "buff_apply" },
+        { "type": "cutscene.title", "value": "WELCOME TO THE FEAST!", "title": "🎶 CHEERS TO CHRIS & JACOB! 🍻" }
+      ],
+      "narration": { "speaker": "Barnaby the Bard", "text": "Raise your tankards and strike up the lute for Teddy's Uncle Chris, and Chris's friend, Jacob! Welcome to the party — may your dice roll nothing but natural twenties all weekend long!" },
+      "wait": "speech",
+      "waitMs": 600
+    },
+    {
+      "cues": [
+        { "type": "camera.move", "x": 5.6, "y": 2.8, "z": 7.4, "lookX": 4.2, "lookY": 1.7, "lookZ": 3.5, "speed": 1.6 },
+        { "type": "actor.attack", "actorId": "hol_bjorn", "anim": "2H_Melee_Attack_Spin" },
+        { "type": "fx.heal", "targetId": "hol_bjorn", "color": "#f97316" },
+        { "type": "sfx.play", "sfx": "cast_fire" },
+        { "type": "cutscene.title", "value": "LEVEL 60 ACHIEVED!", "title": "🔥 A BARBARIAN BIRTHDAY TOAST! 🔥" }
+      ],
+      "narration": { "speaker": "Bjorn Axe", "text": "Sixty years of adventure calls for a mighty barbarian toast! Bart, we couldn't fit sixty candles on the cake without setting the tavern roof on fire — so let's light up the sky instead!" },
+      "wait": "speech",
+      "waitMs": 600
+    },
+    {
+      "cues": [
+        { "type": "music.mood", "value": "victory" },
+        { "type": "cutscene.title", "value": "🎄 MERRY CHRISTMAS TO ALL! 🎄", "title": "🎂 HAPPY 60TH BIRTHDAY, BART! 🎉" },
+        { "type": "camera.orbit", "lookX": 0, "lookY": 1.8, "lookZ": 3.3, "y": 3.4, "radius": 7.4, "startAngle": 2.29, "endAngle": 3.99, "duration": 10.0 },
+        { "type": "actor.cheer" },
+        { "type": "fx.heal", "targetId": "hol_gareth", "color": "#fbbf24" },
+        { "type": "fx.heal", "targetId": "hol_lyra", "color": "#38bdf8" },
+        { "type": "fx.heal", "targetId": "hol_bard", "color": "#4ade80" },
+        { "type": "fx.heal", "targetId": "hol_clara", "color": "#f472b6" },
+        { "type": "fx.heal", "targetId": "hol_bjorn", "color": "#f97316" },
+        { "type": "sfx.play", "sfx": "heal_impact" }
+      ],
+      "actions": [
+        {
+          "delayMs": 2600,
+          "cues": [
+            { "type": "actor.cheer" },
+            { "type": "fx.heal", "targetId": "hol_bard", "color": "#fde047" },
+            { "type": "fx.heal", "targetId": "hol_clara", "color": "#38bdf8" },
+            { "type": "sfx.play", "sfx": "buff_apply" }
+          ]
+        }
+      ],
+      "narration": { "speaker": "Sister Clara", "text": "From all of us here in Winterkeep — to Bart, Mihwa, Teddy, Anna, Dylan, Chris, and Jacob — Merry Christmas, Happy Sixtieth Birthday Bart, and let the holiday adventures begin!" },
+      "wait": "speech",
+      "waitMs": 1800
+    }
+  ]
+}

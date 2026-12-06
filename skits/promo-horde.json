@@ -1,0 +1,136 @@
+{
+  "id": "horde",
+  "menuLabel": "👹 #2: The Horde Is Coming! (30s)",
+  "title": "PartyCast — The Horde Is Coming!",
+  "description": "30-second commercial: monster marches, hero defenders, and the PartyCast tagline.",
+  "cast": [
+    { "id": "hp_knight", "name": "Sir Gareth", "classId": "knight", "x": -5.2, "z": 3.9 },
+    { "id": "hp_mage", "name": "Lyra Frost", "classId": "mage", "x": -3.1, "z": 3.5 },
+    { "id": "hp_rogue", "name": "Vex Shadow", "classId": "rogue", "x": -1.0, "z": 3.3 },
+    { "id": "hp_paladin", "name": "Sister Clara", "classId": "paladin", "x": 1.0, "z": 3.3 },
+    { "id": "hp_barbarian", "name": "Bjorn Axe", "classId": "barbarian", "x": 3.1, "z": 3.5 },
+    { "id": "hp_ranger", "name": "Rowan Swift", "classId": "ranger", "x": 5.2, "z": 3.9 }
+  ],
+  "beats": [
+    {
+      "stage": { "campaign": "winterkeep-star", "scene": 0 },
+      "phase": "explore",
+      "enemies": [],
+      "cues": [
+        { "type": "cutscene.start", "value": "DARKNESS RISES", "title": "THE HORDE IS COMING!" },
+        { "type": "music.mood", "value": "boss" },
+        { "type": "camera.move", "x": -10.5, "y": 11.5, "z": 12.0, "lookX": 0, "lookY": 2.0, "lookZ": -4.0, "speed": 0.9 },
+        { "type": "sfx.play", "sfx": "mob_undead_aggro" }
+      ],
+      "actions": [
+        {
+          "delayMs": 1700,
+          "enemies": [
+            { "id": "hm_giant", "name": "Mountain Giant", "modelUrl": "/models/creatures/giant.glb", "isBoss": true },
+            { "id": "hm_orc", "name": "Orc Warlord", "modelUrl": "/models/creatures/orcenemy.glb", "isBoss": true },
+            { "id": "hm_goblin", "name": "Goblin Raider", "modelUrl": "/models/creatures/goblin.glb" },
+            { "id": "hm_wolf", "name": "Dire Timber Wolf", "modelUrl": "/models/creatures/wolf.glb" },
+            { "id": "hm_boar", "name": "War Boar", "modelUrl": "/models/creatures/wild_boar.glb" }
+          ],
+          "cues": [
+            { "type": "cutscene.title", "value": "FROM THE SHADOWED WILDS", "title": "ORCS • GIANTS • GOBLIN HORDES" },
+            { "type": "travel.start", "travelStyle": "forest", "travelActors": "enemies" },
+            { "type": "sfx.play", "sfx": "foot_stone" }
+          ]
+        }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "The Horde is coming! From the shadowed woods, the monsters march toward town!" },
+      "wait": "speech",
+      "waitMs": 650
+    },
+    {
+      "enemies": [
+        { "id": "hm_yeti", "name": "Frost Yeti", "modelUrl": "/models/creatures/yeti.glb", "isBoss": true },
+        { "id": "hm_lich", "name": "Lord Malakor", "modelUrl": "/models/chars/enemies/necromancer.glb", "weaponUrl": "/models/weapons/skeleton_staff.glb", "isBoss": true },
+        { "id": "hm_golem", "name": "Bone Golem", "modelUrl": "/models/chars/enemies/skeleton_golem.glb" },
+        { "id": "hm_ghost", "name": "Crypt Phantom", "modelUrl": "/models/creatures/ghost.glb" },
+        { "id": "hm_skel", "name": "Rimeblade Sentry", "modelUrl": "/models/chars/enemies/skeleton_warrior.glb", "weaponUrl": "/models/weapons/skeleton_blade.glb" }
+      ],
+      "cues": [
+        { "type": "cutscene.title", "value": "FROM THE FROZEN GRAVES", "title": "YETIS • LICHES • UNDEAD LEGIONS" },
+        { "type": "travel.start", "travelStyle": "graveyard", "travelActors": "enemies" },
+        { "type": "sfx.play", "sfx": "mob_undead_aggro" }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Orcs, giants, yetis, and legions of the undead are marching straight for your gates!" },
+      "wait": "speech",
+      "waitMs": 350
+    },
+    {
+      "enemies": [
+        { "id": "hm_dragon", "name": "Infernal Dragon", "modelUrl": "/models/creatures/dragonevolved.glb", "isBoss": true },
+        { "id": "hm_demon1", "name": "Crimson Baron", "modelUrl": "/models/creatures/demon.glb", "isBoss": true },
+        { "id": "hm_demon2", "name": "Abyssal Fiend", "modelUrl": "/models/creatures/demonalt.glb" },
+        { "id": "hm_goleling", "name": "Obsidian Crusher", "modelUrl": "/models/creatures/golelingevolved.glb" }
+      ],
+      "cues": [
+        { "type": "cutscene.title", "value": "DEMONS & DRAGONS ADVANCE", "title": "DO YOU HAVE WHAT IT TAKES TO SAVE YOUR CITY?" },
+        { "type": "travel.start", "travelStyle": "ember_road", "travelActors": "enemies" },
+        { "type": "sfx.play", "sfx": "mob_undead_aggro" }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Do you have what it takes to save your city?!" },
+      "wait": "speech",
+      "waitMs": 450
+    },
+    {
+      "stage": { "campaign": "obsidian-keep", "scene": 0 },
+      "phase": "explore",
+      "enemies": [],
+      "cues": [
+        { "type": "travel.end" },
+        { "type": "music.mood", "value": "victory" },
+        { "type": "cutscene.title", "value": "DEFEND THE REALM", "title": "GATHER YOUR FRIENDS & HEED THE CALL!" },
+        { "type": "camera.orbit", "lookX": 0, "lookY": 1.75, "lookZ": 3.6, "y": 2.8, "radius": 6.2, "startAngle": 2.29, "endAngle": 3.99, "duration": 6.5 },
+        { "type": "sfx.play", "sfx": "buff_apply" }
+      ],
+      "actions": [
+        { "delayMs": 350, "cues": [
+          { "type": "actor.attack", "actorId": "hp_knight", "anim": "1H_Melee_Attack_Chop" },
+          { "type": "fx.heal", "targetId": "hp_knight", "color": "#f59e0b" },
+          { "type": "sfx.play", "sfx": "melee_swing_heavy" }
+        ]},
+        { "delayMs": 950, "cues": [
+          { "type": "actor.attack", "actorId": "hp_mage", "anim": "Spellcast_Shoot" },
+          { "type": "fx.projectile", "actorId": "hp_mage", "lookX": -3.1, "lookZ": -4.0, "fx": "fire" },
+          { "type": "sfx.play", "sfx": "cast_fire" }
+        ]},
+        { "delayMs": 1550, "cues": [
+          { "type": "actor.attack", "actorId": "hp_paladin", "anim": "Spellcast_Raise" },
+          { "type": "fx.heal", "targetId": "hp_paladin", "color": "#fde047" },
+          { "type": "sfx.play", "sfx": "heal_impact" },
+          { "type": "actor.attack", "actorId": "hp_rogue", "anim": "Dualwield_Melee_Attack_Chop" }
+        ]},
+        { "delayMs": 2250, "cues": [
+          { "type": "actor.attack", "actorId": "hp_barbarian", "anim": "2H_Melee_Attack_Spin" },
+          { "type": "fx.heal", "targetId": "hp_barbarian", "color": "#fb923c" },
+          { "type": "actor.attack", "actorId": "hp_ranger", "anim": "2H_Ranged_Shoot" },
+          { "type": "fx.projectile", "actorId": "hp_ranger", "lookX": 5.2, "lookZ": -4.0, "fx": "arrow" },
+          { "type": "sfx.play", "sfx": "melee_swing_heavy" }
+        ]}
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "Gather your friends and heed the call — unleash knights, mages, paladins, and rangers right from your phones!" },
+      "wait": "speech",
+      "waitMs": 300
+    },
+    {
+      "cues": [
+        { "type": "cutscene.title", "value": "DUNGEONS & DRAGONS • ANYTIME • ANYWHERE", "title": "🎲 PARTYCAST!" },
+        { "type": "actor.cheer" },
+        { "type": "fx.heal", "targetId": "hp_knight", "color": "#fbbf24" },
+        { "type": "fx.heal", "targetId": "hp_mage", "color": "#38bdf8" },
+        { "type": "fx.heal", "targetId": "hp_rogue", "color": "#fbbf24" },
+        { "type": "fx.heal", "targetId": "hp_paladin", "color": "#38bdf8" },
+        { "type": "fx.heal", "targetId": "hp_barbarian", "color": "#fbbf24" },
+        { "type": "fx.heal", "targetId": "hp_ranger", "color": "#38bdf8" },
+        { "type": "sfx.play", "sfx": "heal_impact" }
+      ],
+      "narration": { "speaker": "Dungeon Master", "text": "PartyCast! Dungeons and Dragons, anytime, anywhere!" },
+      "wait": "speech",
+      "waitMs": 1500
+    }
+  ]
+}

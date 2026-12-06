@@ -404,6 +404,58 @@ html, body, #tv-app {
 .roll-headline { font-size: 1.15rem; font-weight: 900; color: #fde68a; }
 .roll-detail { font-size: 0.88rem; color: #cbd5e1; margin-top: 2px; }
 
+/* DM Reaction Popup (natural 1-2 mockery / 19-20 praise) */
+.dm-reaction-popup {
+  position: absolute;
+  top: 96px;
+  right: 28px;
+  z-index: 34;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 430px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 2px solid #a78bfa;
+  border-radius: 18px;
+  padding: 12px 18px 12px 12px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+.dm-reaction-popup.drp-mock { border-color: #f87171; }
+.dm-reaction-popup.drp-praise { border-color: #fbbf24; }
+.dm-reaction-popup.drp-pop { animation: drpPopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes drpPopIn {
+  0% { opacity: 0; transform: translateX(46px) scale(0.82); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+.drp-portrait {
+  width: 92px;
+  height: 92px;
+  flex: 0 0 92px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #1e293b, #0b1120);
+  border: 1px solid rgba(167, 139, 250, 0.4);
+}
+.drp-portrait canvas { width: 100% !important; height: 100% !important; }
+.drp-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #c4b5fd;
+  margin-bottom: 4px;
+}
+.dm-reaction-popup.drp-mock .drp-kicker { color: #fca5a5; }
+.dm-reaction-popup.drp-praise .drp-kicker { color: #fde68a; }
+.drp-line {
+  font-size: 1.02rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+
 /* Lobby & Victory Overlays */
 .lobby-overlay {
   position: absolute;
@@ -852,6 +904,28 @@ html, body, #tv-app {
 .award-title { font-size: 0.7rem; font-weight: 900; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.06em; }
 .award-winner { font-size: 0.96rem; font-weight: 900; color: #fff; }
 .award-detail { font-size: 0.74rem; color: #94a3b8; }
+
+/* Awards Ceremony staged reveal */
+.awards-head {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #fde68a;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+}
+.award-tile.reveal,
+.awards-head.reveal {
+  opacity: 0;
+  animation: awardReveal 0.55s cubic-bezier(0.18, 1.35, 0.4, 1) both;
+}
+@keyframes awardReveal {
+  0% { opacity: 0; transform: translateY(18px) scale(0.82); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.05); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 
 .chronicle-card {
   width: min(960px, 92vw);
